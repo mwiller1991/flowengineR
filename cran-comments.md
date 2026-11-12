@@ -8,7 +8,7 @@ CRAN. A preprint is available at <doi:10.48550/arXiv.2511.00079>.
 
 ## Test environments
 
-* local: macOS 26.6 (aarch64-apple-darwin20), R 4.6.2
+* local: macOS Tahoe 26.6.2 (aarch64-apple-darwin23), R 4.6.2
 * GitHub Actions: ubuntu-latest (R release and R devel),
   windows-latest (R release), macos-latest (R release)
 * win-builder: R-devel and R-release (R 4.6.2)
@@ -23,11 +23,14 @@ CRAN. A preprint is available at <doi:10.48550/arXiv.2511.00079>.
 
 ## Additional comments
 
-* Random numbers: `create_dataset_bank()` and the splitter engines take
-  a user-facing `seed` argument for reproducible data generation and
-  data splitting. The random number generator state of the R session is
-  restored on exit (`withr::local_seed()` in `create_dataset_bank()`,
-  `withr::local_preserve_seed()` in `run_workflow()`).
+* Random numbers: for reproducible results by default,
+  `create_dataset_bank()` and the splitter engines take a user-facing
+  `seed` argument with a default value, and the control object accepts
+  an optional `global_seed`. The random number generator state of the
+  user's session is not changed: it is restored on exit
+  (`withr::local_seed()` in `create_dataset_bank()`,
+  `withr::local_preserve_seed()` in `run_workflow()` and
+  `register_engine()`).
 * By default, files are only written to `tempdir()`. Output folders for
   publishing and batchtools registries can be set by the user; the SLURM
   engines require the user to set them explicitly.
