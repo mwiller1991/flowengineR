@@ -25,9 +25,10 @@ CRAN. A preprint is available at <doi:10.48550/arXiv.2511.00079>.
 
 * Random numbers: for reproducible results by default,
   `create_dataset_bank()` and the splitter engines take a user-facing
-  `seed` argument with a default value, and the control object accepts
-  an optional `global_seed`. The random number generator state of the
-  user's session is not changed: it is restored on exit
+  `seed` argument with a default value, and the control object has a
+  `global_seed` setting (default 1) that `run_workflow()` sets at its
+  start. The random number generator state of the user's session is
+  not changed by this: it is restored on exit
   (`withr::local_seed()` in `create_dataset_bank()`,
   `withr::local_preserve_seed()` in `run_workflow()` and
   `register_engine()`).
