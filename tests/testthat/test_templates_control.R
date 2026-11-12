@@ -10,11 +10,23 @@ test_that("all control templates can be run", {
     env$control <- list()
     expect_error(sys.source(f, envir = env), NA, info = basename(f))
     selected <- unlist(env$control$engine_select, use.names = FALSE)
+    expect_gt(length(selected), 0, label = paste("engines selected in", basename(f)))
     expect_true(all(selected %in% registered), info = basename(f))
     for (p in env$control$params$publish$params) {
       expect_false(is.null(p$obj_name), info = basename(f))
     }
   }
+})
+
+test_that("the template for user-defined splits runs in a workflow", {
+  env <- new.env()
+  env$control <- list(settings = list(log = list(log_show = FALSE)))
+  sys.source(system.file("templates_control", "1_d_template_split_userdefined.R",
+                         package = "flowengineR"), envir = env)
+  res <- run_workflow(env$control)
+  expect_identical(res$split_output$split_type, "userdefined")
+  expect_identical(nrow(res$split_output$splits$user$train), nrow(env$control$data$train))
+  expect_identical(nrow(res$split_output$splits$user$test), nrow(env$control$data$test))
 })
 
 test_that("the reporting and publishing templates work together", {

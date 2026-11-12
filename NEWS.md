@@ -146,6 +146,9 @@ First release on CRAN.
   fairness methods. The engines themselves are unchanged.
 - Vignettes: removed a stray character in the vignette index, and the
   credit workflow example now names its post-processing engine correctly.
+- The control template for `split_userdefined` was an empty file. It
+  now contains a runnable example, and the tests check that every
+  template selects at least one engine.
   
 
 
