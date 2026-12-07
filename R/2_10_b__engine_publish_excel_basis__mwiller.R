@@ -26,6 +26,9 @@ engine_publish_excel_basis <- function(report, file_path, params = NULL) {
     stop("Package 'openxlsx' is required for Excel publishing.")
   }
   
+  # openxlsx can initialise the random number generator; keep the session's state
+  withr::local_preserve_seed()
+
   wb <- openxlsx::createWorkbook()
   
   for (section in report$sections) {

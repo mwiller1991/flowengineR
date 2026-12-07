@@ -50,6 +50,8 @@ First release on CRAN.
   arguments. `withr` is now imported.
 - The default training formula no longer refers to the user's workspace:
   its environment is now the base environment.
+- `publish_excel_basis` leaves the random number state of the session
+  unchanged (`openxlsx` initialised the random number generator).
 
 ## 🔧 Fixes
 
