@@ -16,3 +16,19 @@ test_that("the default training formula has the base environment", {
   ))
   expect_identical(environment(control$params$train$formula), baseenv())
 })
+
+test_that("splitter engines called directly leave the random number state unchanged", {
+  control <- complete_control_with_defaults(list(
+    settings = list(log = list(log_show = FALSE)),
+    data = list(full = create_dataset_bank(n = 200, seed = 1), vars = session_vars()),
+    params = list(split = controller_split(params = list(cv_folds = 3)))
+  ))
+  control$params$split$target_var <- "default"
+  splitters <- list_registered_engines("split")
+  for (engine in c("split_random", "split_random_stratified", "split_cv")) {
+    expect_true(keeps_rng_state(splitters[[engine]](control)), info = engine)
+    # the split itself stays reproducible
+    expect_identical(splitters[[engine]](control)$splits,
+                     splitters[[engine]](control)$splits, info = engine)
+  }
+})

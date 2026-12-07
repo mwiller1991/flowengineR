@@ -42,9 +42,12 @@ First release on CRAN.
   the built-in engines.
 - All exported functions now have runnable examples; the example of
   `show_template()` no longer uses `\dontrun{}`.
-- `create_dataset_bank()` and `run_workflow()` no longer change the
-  random number generator state of the R session; results stay
-  reproducible through the `seed` arguments. `withr` is now imported.
+- `create_dataset_bank()`, `run_workflow()` and the splitter engines
+  (`split_random`, `split_random_stratified`, `split_cv`) no longer
+  change the random number generator state of the R session, also when
+  an engine wrapper from `list_registered_engines()` is called directly
+  (`withr::local_seed()`); results stay reproducible through the `seed`
+  arguments. `withr` is now imported.
 - The default training formula no longer refers to the user's workspace:
   its environment is now the base environment.
 
@@ -122,11 +125,12 @@ First release on CRAN.
   protected attributes` from `control$data$vars` when the workflow
   starts. An explicitly given formula is used unchanged.
 - `settings$global_seed` was documented but had no effect. `run_workflow()`
-  now sets this seed (default `1`) at the start, so that steps without a
-  seed of their own are reproducible as well (e.g. a user-defined split
-  followed by `train_gbm`). Results of workflows whose splitter sets a
-  seed are unchanged, and the random number state of the session is
-  still restored afterwards.
+  now uses this seed (default `1`) for all random steps of the workflow
+  (e.g. `train_gbm` or `preprocessing_fairness_resampling` after the
+  split); the splitters use their own `seed` only for the split itself.
+  Splits are unchanged, but results of workflows with random steps after
+  the split differ from earlier versions. The random number state of the
+  session is restored afterwards.
 - `flowengineR_start()`: menu item 4 now lists the engines of each type
   (previously only the engine types).
 - Report texts are now in English: `reportelement_text_msesummary` writes

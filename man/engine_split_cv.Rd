@@ -13,7 +13,8 @@ engine_split_cv(data, target_var, cv_folds, seed)
 
 \item{cv_folds}{The number of folds for cross-validation.}
 
-\item{seed}{A random seed for reproducibility.}
+\item{seed}{A random seed for reproducibility. It is used only inside
+this function; the random number state of the session is not changed.}
 }
 \value{
 A list of train/test split indices per fold.

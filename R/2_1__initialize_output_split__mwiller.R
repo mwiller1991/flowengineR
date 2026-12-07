@@ -20,7 +20,7 @@
 #'
 #' **Usage Example (inside an engine):**
 #' ```r
-#' set.seed(control$params$split$seed)
+#' withr::local_seed(control$params$split$seed)  # seed only inside the engine
 #' n <- nrow(control$data)
 #' idx <- sample(seq_len(n))
 #' splits <- list("1" = list(train = idx[1:70], test = idx[71:100]))

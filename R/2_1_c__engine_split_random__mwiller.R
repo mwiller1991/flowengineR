@@ -17,13 +17,15 @@
 #'
 #' @param data A data frame to be split.
 #' @param split_ratio The ratio of data to use for training.
-#' @param seed A random seed for reproducibility.
+#' @param seed A random seed for reproducibility. It is used only inside
+#'   this function; the random number state of the session is not changed.
 #'
 #' @return A list containing train and test data splits.
 #' @keywords internal
 engine_split_random <- function(data, split_ratio, seed) {
-  # Set seed to ensure reproducible random sampling
-  set.seed(seed)
+  # Use the seed only inside this function; the random number state of
+  # the session is restored on exit
+  withr::local_seed(seed)
   
   # Sample training indices randomly (without stratification)
   train_indices <- sample(1:nrow(data), size = split_ratio * nrow(data))

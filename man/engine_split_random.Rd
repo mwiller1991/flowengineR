@@ -11,7 +11,8 @@ engine_split_random(data, split_ratio, seed)
 
 \item{split_ratio}{The ratio of data to use for training.}
 
-\item{seed}{A random seed for reproducibility.}
+\item{seed}{A random seed for reproducibility. It is used only inside
+this function; the random number state of the session is not changed.}
 }
 \value{
 A list containing train and test data splits.

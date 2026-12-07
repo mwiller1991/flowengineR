@@ -11,7 +11,7 @@ test_that("register_engine() leaves the random number state of the session uncha
   quietly(register_engine("eval_median", eval_file))
   expect_identical(.Random.seed, before)
 
-  # splitter engine: the validation runs the splitter, which sets a seed
+  # splitter engine: the validation runs the splitter, which uses its own seed
   split_file <- tempfile(fileext = ".R")
   code <- readLines(system.file("example_enginebuild_LLM", "engine_split_random.R",
                                 package = "flowengineR"), warn = FALSE)

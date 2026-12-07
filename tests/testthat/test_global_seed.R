@@ -42,3 +42,14 @@ test_that("run_workflow() leaves the random number state of the session unchange
   invisible(mse_of(make_seed_control(1)))
   expect_identical(.Random.seed, before)
 })
+
+test_that("global_seed also controls random steps after a seeded split", {
+  seeded <- function(global_seed) {
+    control <- make_seed_control(global_seed)
+    control$engine_select$split <- "split_random_stratified"
+    control
+  }
+  a <- mse_of(seeded(1))
+  expect_identical(a, mse_of(seeded(1)))
+  expect_false(identical(a, mse_of(seeded(2))))
+})

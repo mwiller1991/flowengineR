@@ -20,13 +20,15 @@
 #' @param data A data frame to be split.
 #' @param target_var A character string specifying the column for stratification.
 #' @param split_ratio The ratio of data to use for training.
-#' @param seed A random seed for reproducibility.
+#' @param seed A random seed for reproducibility. It is used only inside
+#'   this function; the random number state of the session is not changed.
 #'
 #' @return A list containing train and test data splits.
 #' @keywords internal
 engine_split_random_stratified <- function(data, target_var, split_ratio, seed) {
-  # Set seed for reproducibility
-  set.seed(seed)
+  # Use the seed only inside this function; the random number state of
+  # the session is restored on exit
+  withr::local_seed(seed)
   
   # Generate stratified training indices
   idx <- caret::createDataPartition(data[[target_var]], p = split_ratio, list = FALSE)

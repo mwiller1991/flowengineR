@@ -19,13 +19,15 @@
 #' @param data A data frame to be split into folds.
 #' @param target_var The name of the target variable for stratified sampling.
 #' @param cv_folds The number of folds for cross-validation.
-#' @param seed A random seed for reproducibility.
+#' @param seed A random seed for reproducibility. It is used only inside
+#'   this function; the random number state of the session is not changed.
 #'
 #' @return A list of train/test split indices per fold.
 #' @keywords internal
 engine_split_cv <- function(data, target_var, cv_folds, seed) {
-  # Set random seed for reproducibility
-  set.seed(seed)
+  # Use the seed only inside this function; the random number state of
+  # the session is restored on exit
+  withr::local_seed(seed)
   
   # Create stratified folds based on target variable
   folds <- caret::createFolds(data[[target_var]], k = cv_folds, list = TRUE)
