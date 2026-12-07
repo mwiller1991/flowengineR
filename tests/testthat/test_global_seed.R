@@ -37,10 +37,7 @@ test_that("global_seed makes a workflow without its own seed reproducible", {
 })
 
 test_that("run_workflow() leaves the random number state of the session unchanged", {
-  set.seed(5)
-  before <- .Random.seed
-  invisible(mse_of(make_seed_control(1)))
-  expect_identical(.Random.seed, before)
+  expect_true(keeps_rng_state(mse_of(make_seed_control(1))))
 })
 
 test_that("global_seed also controls random steps after a seeded split", {
