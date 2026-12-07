@@ -63,13 +63,15 @@ run_workflow <- function(control = list()) {
   log_msg("[MASTER] Initializing control object with defaults...", level = "info", control = control)
   control <- complete_control_with_defaults(control)
   
-  # Restore the caller's random number generator state when the workflow ends
-  withr::local_preserve_seed()
-
-  # Global seed: makes steps reproducible that do not set a seed of their own
-  # (e.g. a user-defined split followed by train_gbm). Engines with their own
-  # seed, such as the splitters, still set it themselves.
-  if (!is.null(control$settings$global_seed)) set.seed(control$settings$global_seed)
+  # Random numbers: settings$global_seed (default 1) makes all random steps
+  # of the workflow reproducible (e.g. train_gbm after the split); the
+  # splitters use their own seed only for the split. In both cases the
+  # caller's random number state is restored when the workflow ends.
+  if (is.null(control$settings$global_seed)) {
+    withr::local_preserve_seed()
+  } else {
+    withr::local_seed(control$settings$global_seed)
+  }
   
   # 1. Call splitter engine
   log_msg(paste0("[MASTER] Using split engine: ", control$engine_select$split), level = "info", control = control)
