@@ -270,7 +270,7 @@ complete_control_with_defaults <- function(control) {
 default_training_formula <- function(vars) {
   stats::as.formula(
     paste(vars$target_var, "~", paste(c(vars$feature_vars, vars$protected_vars), collapse = " + ")),
-    env = globalenv()
+    env = baseenv()
   )
 }
 #--------------------------------------------------------------------

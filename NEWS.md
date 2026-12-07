@@ -45,6 +45,8 @@ First release on CRAN.
 - `create_dataset_bank()` and `run_workflow()` no longer change the
   random number generator state of the R session; results stay
   reproducible through the `seed` arguments. `withr` is now imported.
+- The default training formula no longer refers to the user's workspace:
+  its environment is now the base environment.
 
 ## 🔧 Fixes
 
