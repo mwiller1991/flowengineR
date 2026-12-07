@@ -28,9 +28,9 @@ mse_of <- function(control) {
 }
 
 test_that("global_seed makes a workflow without its own seed reproducible", {
-  set.seed(10)
+  withr::local_seed(10)
   a <- mse_of(make_seed_control(1))
-  set.seed(20)
+  withr::local_seed(20)
   b <- mse_of(make_seed_control(1))
   expect_identical(a, b)
   expect_false(identical(a, mse_of(make_seed_control(2))))

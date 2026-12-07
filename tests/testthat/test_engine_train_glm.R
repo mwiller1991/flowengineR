@@ -1,6 +1,6 @@
 test_that("wrapper_train_glm trains a GLM and returns standardized output", {
   # Dummy dataset
-  set.seed(1)
+  withr::local_seed(1)
   data <- data.frame(
     y = rnorm(100),
     x1 = rnorm(100),

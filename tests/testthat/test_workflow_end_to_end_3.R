@@ -2,7 +2,7 @@ test_that("run_workflow executes a full end-to-end workflow without error", {
   skip_on_os("windows")  # batchtools multicore is not available on Windows
 
   # Dummy dataset
-  set.seed(42)
+  withr::local_seed(42)
   dummy_data <- data.frame(
     default = rnorm(100),
     x1 = rnorm(100),

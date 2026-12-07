@@ -1,6 +1,6 @@
 test_that("wrapper_split_cv returns valid cross-validation splits", {
   # Create dummy data with a binary target variable
-  set.seed(123)
+  withr::local_seed(123)
   data <- data.frame(
     x1 = rnorm(100),
     x2 = rnorm(100),

@@ -1,7 +1,7 @@
 test_that("run_workflow executes a full end-to-end workflow without error", {
 
   # Dummy Seed
-  set.seed(42)
+  withr::local_seed(42)
   
   # Construct control object
   control <- list(

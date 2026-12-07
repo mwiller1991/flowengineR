@@ -1,6 +1,6 @@
 test_that("wrapper_execution_basic_sequential executes all splits and returns standardized output", {
   # Dummy dataset
-  set.seed(123)
+  withr::local_seed(123)
   full_data <- data.frame(
     y = rnorm(100),
     x1 = rnorm(100),
