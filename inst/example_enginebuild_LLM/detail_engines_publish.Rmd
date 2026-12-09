@@ -100,9 +100,10 @@ control$engine_select$publish <- list(
 )
 
 control$params$publish <- controller_publish(
+  output_folder = tempdir(),  # use a permanent folder to keep the files
   params = list(
-    export_pdf = list(file_path = "~/outputs"),
-    export_excel = list(file_path = "~/outputs")
+    export_pdf = list(obj_type = "report", obj_name = "modelsummary"),
+    export_excel = list(obj_type = "reportelement", obj_name = "metrics_table")
   )
 )
 ```
