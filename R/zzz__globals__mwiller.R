@@ -1,3 +1,3 @@
 utils::globalVariables(c(
-  "engines", "group", "prediction"
+  "group", "prediction"
 ))
