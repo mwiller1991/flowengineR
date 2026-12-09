@@ -1,9 +1,8 @@
 test_that("wrapper_report_modelsummary assembles a structured multi-section report with real plots", {
   skip_if_not_installed("ggplot2")
   
-  library(ggplot2)
-  
   # Dummy plot data
+  withr::local_seed(1)
   data <- data.frame(
     prediction = rnorm(100),
     gender = sample(c("male", "female"), 100, replace = TRUE),
@@ -11,13 +10,13 @@ test_that("wrapper_report_modelsummary assembles a structured multi-section repo
   )
   
   # Create real ggplot objects
-  gender_plot <- ggplot(data, aes(x = gender, y = prediction)) +
-    geom_boxplot() +
-    ggtitle("Prediction by Gender")
+  gender_plot <- ggplot2::ggplot(data, ggplot2::aes(x = gender, y = prediction)) +
+    ggplot2::geom_boxplot() +
+    ggplot2::ggtitle("Prediction by Gender")
   
-  age_plot <- ggplot(data, aes(x = age_group, y = prediction)) +
-    geom_boxplot() +
-    ggtitle("Prediction by Age")
+  age_plot <- ggplot2::ggplot(data, ggplot2::aes(x = age_group, y = prediction)) +
+    ggplot2::geom_boxplot() +
+    ggplot2::ggtitle("Prediction by Age")
   
   # Simulated reportelements with real plots
   reportelements <- list(
