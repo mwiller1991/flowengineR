@@ -145,11 +145,6 @@ if (isTRUE(control$internal_skip_validation)) {
 ```
 
 This bypass mechanism is useful for meta-engines, prototypes, or non-functional test stubs.
-When you call `register_engine()`, a **type-specific validation function** is invoked based on the engine prefix (e.g., `train_`, `split_`, `eval_`). This function verifies:
-
-* Wrapper signature (must match expected arguments)
-* Correct use of the output initializer (e.g., `initialize_output_train()`)
-* Functional behavior, where applicable (e.g., dummy predictions for eval engines)
 
 #### Example: Registering a training engine file
 
@@ -160,21 +155,7 @@ register_engine(
 )
 ```
 
-After registration, you can reference the engine by name in the control object:
-Before an engine can be used via the control object, it must first be registered in the global engine registry using the `register_engine()` function.
-
-This function loads an external R script containing the three required components and validates their structure. It ensures full modularity and plug-in capability.
-
-#### Example: Registering a training engine file
-
-```r
-register_engine(
-  engine_name = "train_glm",
-  file_path = "engines/train/train_glm.R"
-)
-```
-
-After registration, you can reference the engine by name in the control object:
+After registration, you can reference the engine by name in the control object.
 To use a custom engine in the flowengineR workflow, only the **wrapper function needs to be referenced** in the control object. The engine and default functions are automatically picked up via naming conventions.
 
 #### Example: Registering a training engine
