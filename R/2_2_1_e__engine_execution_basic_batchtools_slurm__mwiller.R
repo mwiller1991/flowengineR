@@ -57,8 +57,8 @@ engine_execution_basic_batchtools_slurm <- function(control, split) {
 #' ```
 #' control$engine_select$execution <- "execution_basic_batchtools_slurm"
 #' control$params$execution <- controller_execution(params = list(
-#'   registry_folder = "my_bt_slurm",
-#'   slurm_template = "~/templates/my_slurm.tmpl",
+#'   registry_folder = "/path/to/shared/bt_registry_slurm",
+#'   slurm_template = "/path/to/slurm.tmpl",
 #'   seed = 111,
 #'   required_packages = c("flowengineR"),
 #'   resources = list(ncpus = 2, memory = 4096, walltime = 7200)
