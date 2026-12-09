@@ -208,5 +208,5 @@ You can explore it via the dedicated vignette:
 - **Vignette:** [*LLM Demonstration: Eval Median*](llm_demonstration_eval_median.html)
 - **Files:** accessible under  
   ```r
-  system.file("llm_demonstrations/2025-08-29_eval_median", package = "flowengineR")
+  system.file("llm_demonstrations", "2025-08-29_eval_median", package = "flowengineR")
   ```
