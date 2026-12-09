@@ -42,7 +42,7 @@ and split definitions to disk. This wrapper does not execute any models directly
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{control$engine_select$execution <- "execution_basic_slurm_array"
 control$params$execution <- controller_execution(
-  params = list(output_folder = "slurm_inputs")
+  params = list(output_folder = "/path/to/shared/slurm_inputs")
 )
 }\if{html}{\out{</div>}}
 
@@ -53,9 +53,9 @@ See full template in \verb{inst/templates_control/2_1_b_template_control_executi
 After completing the external SLURM jobs, resume the workflow using:
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{resume_object <- prepare_resume_from_slurm_array(
-  control_path = "slurm_inputs/control_base.rds",
-  split_output_path = "slurm_inputs/split_output.rds",
-  result_dir = "slurm_outputs/"
+  control_path = "/path/to/shared/slurm_inputs/control_base.rds",
+  split_output_path = "/path/to/shared/slurm_inputs/split_output.rds",
+  result_dir = "/path/to/shared/slurm_outputs"
 )
 result <- resume_workflow(resume_object)
 }\if{html}{\out{</div>}}

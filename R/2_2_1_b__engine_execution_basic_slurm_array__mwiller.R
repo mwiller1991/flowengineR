@@ -52,7 +52,7 @@ engine_execution_basic_slurm_array <- function(control, split_output) {
 #' ```
 #' control$engine_select$execution <- "execution_basic_slurm_array"
 #' control$params$execution <- controller_execution(
-#'   params = list(output_folder = "slurm_inputs")
+#'   params = list(output_folder = "/path/to/shared/slurm_inputs")
 #' )
 #' ```
 #'
@@ -63,9 +63,9 @@ engine_execution_basic_slurm_array <- function(control, split_output) {
 #' After completing the external SLURM jobs, resume the workflow using:
 #' ```r
 #' resume_object <- prepare_resume_from_slurm_array(
-#'   control_path = "slurm_inputs/control_base.rds",
-#'   split_output_path = "slurm_inputs/split_output.rds",
-#'   result_dir = "slurm_outputs/"
+#'   control_path = "/path/to/shared/slurm_inputs/control_base.rds",
+#'   split_output_path = "/path/to/shared/slurm_inputs/split_output.rds",
+#'   result_dir = "/path/to/shared/slurm_outputs"
 #' )
 #' result <- resume_workflow(resume_object)
 #' ```
