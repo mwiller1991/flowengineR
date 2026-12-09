@@ -1,6 +1,9 @@
 test_that("run_workflow executes a full end-to-end workflow without error", {
   skip_on_os("windows")  # batchtools multicore is not available on Windows
 
+  # Remove the default batchtools registry in tempdir() after the test
+  withr::defer(unlink(file.path(tempdir(), "bt_registry_adaptive_output_multicore"), recursive = TRUE))
+
   # Dummy dataset
   withr::local_seed(42)
   dummy_data <- data.frame(
