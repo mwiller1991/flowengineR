@@ -11,11 +11,11 @@ First release on CRAN.
   contributor and thesis advisor (`ths`).
 - Documentation: replaced the character `≥` with `>=`, so that the
   PDF reference manual builds.
-- `flowengineR_start()` no longer writes objects into the global
-  environment. The objects created in the menu are now returned
-  invisibly as a list (e.g. `start <- flowengineR_start()`). Entering
-  0 now leaves the menu, vignettes are opened from this package only,
-  and the function returns immediately in non-interactive sessions.
+- `flowengineR_start()` now returns the objects created in the menu
+  invisibly as a list (e.g. `start <- flowengineR_start()`) instead of
+  creating them in the user's workspace. Entering 0 now leaves the
+  menu, vignettes are opened from this package only, and the function
+  returns immediately in non-interactive sessions.
 - `%||%` is now defined internally, so the package works on R 4.1 to
   4.3 as stated in `Depends`.
 - Default output locations no longer point to the home or working
@@ -37,7 +37,7 @@ First release on CRAN.
   is only checked where pandoc and LaTeX are available, and no test uses
   more than two cores.
 - `register_engine()` now loads engine files into their own environment
-  instead of the global environment, so the user's workspace is no
+  (a child of the package namespace), so the user's workspace is no
   longer modified. Registered engines see the same package functions as
   the built-in engines.
 - All exported functions now have runnable examples; the example of
@@ -122,7 +122,8 @@ First release on CRAN.
   correct structure for the log settings.
 - The LLM demonstration vignette states with which version the archived
   demonstration was created.
-- `controller_training()` no longer needs a global object `vars`: if no
+- `controller_training()` no longer needs an object `vars` in the user's
+  workspace: if no
   `formula` is given, `run_workflow()` builds `target ~ features +
   protected attributes` from `control$data$vars` when the workflow
   starts. An explicitly given formula is used unchanged.
