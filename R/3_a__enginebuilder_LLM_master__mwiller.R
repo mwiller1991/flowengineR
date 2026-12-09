@@ -25,7 +25,8 @@
 #' @param engine_type Character. One of the supported engine types listed
 #'   above (e.g., "eval").
 #' @param task_description Character. The plain-language goal the engine should achieve.
-#' @param zip_path Optional output path for the final zip file.
+#' @param zip_path Optional output path for the final zip file. Defaults to a
+#'   file in [tempdir()].
 #'
 #' @return Path to the created zip file.
 #' @examples
@@ -33,6 +34,7 @@
 #' if (nzchar(Sys.which(Sys.getenv("R_ZIPCMD", "zip")))) {
 #'   zip_file <- build_engine_with_llm_zip("eval", "The median of all predictions.")
 #'   file.exists(zip_file)
+#'   unlink(zip_file)
 #' }
 #' @export
 build_engine_with_llm_zip <- function(engine_type,
@@ -144,9 +146,11 @@ build_engine_with_llm_zip <- function(engine_type,
   if (is.null(zip_path)) {
     zip_path <- file.path(tempdir(), paste0("llm_package_", engine_type, ".zip"))
   }
-  old_wd <- setwd(tmp_dir)
-  on.exit(setwd(old_wd), add = TRUE)
-  utils::zip(zipfile = zip_path, files = list.files(tmp_dir), flags = "-r9Xq")
+  # -j stores the files without their folder, so the working directory
+  # does not need to change; the staging folder is removed afterwards
+  on.exit(unlink(tmp_dir, recursive = TRUE), add = TRUE)
+  utils::zip(zipfile = zip_path, files = list.files(tmp_dir, full.names = TRUE),
+             flags = "-r9Xqj")
   
   td  <- normalizePath(tempdir(), winslash = "/", mustWork = FALSE)
   zp  <- normalizePath(zip_path,  winslash = "/", mustWork = FALSE)

@@ -12,7 +12,8 @@ above (e.g., "eval").}
 
 \item{task_description}{Character. The plain-language goal the engine should achieve.}
 
-\item{zip_path}{Optional output path for the final zip file.}
+\item{zip_path}{Optional output path for the final zip file. Defaults to a
+file in \code{\link[=tempdir]{tempdir()}}.}
 }
 \value{
 Path to the created zip file.
@@ -50,5 +51,6 @@ Creates a zip file containing:
 if (nzchar(Sys.which(Sys.getenv("R_ZIPCMD", "zip")))) {
   zip_file <- build_engine_with_llm_zip("eval", "The median of all predictions.")
   file.exists(zip_file)
+  unlink(zip_file)
 }
 }

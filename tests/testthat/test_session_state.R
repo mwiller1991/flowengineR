@@ -38,3 +38,14 @@ test_that("prepare_resume_from_slurm_array() has no default paths", {
     c("control_path", "split_output_path", "result_dir")]
   expect_true(all(vapply(path_args, function(x) identical(x, quote(expr = )), logical(1))))
 })
+
+test_that("build_engine_with_llm_zip() writes a relative zip_path into the working directory", {
+  skip_if_not(nzchar(Sys.which(Sys.getenv("R_ZIPCMD", "zip"))), "no zip program available")
+  dir <- withr::local_tempdir()
+  withr::local_dir(dir)
+  suppressMessages(build_engine_with_llm_zip("eval", "Test.", zip_path = "llm_eval.zip"))
+  # a relative zip_path is taken relative to the working directory
+  expect_true(file.exists(file.path(dir, "llm_eval.zip")))
+  expect_setequal(utils::unzip(file.path(dir, "llm_eval.zip"), list = TRUE)$Name,
+                  c("llm_prompt_eval.R", "engine_eval_mse.R", "detail_engines_evaluation.Rmd"))
+})

@@ -62,7 +62,10 @@ First release on CRAN.
   (previously the reverse); `"none"` hides all messages, and
   `abort = TRUE` now stops even when logging is switched off.
 - `build_engine_with_llm_zip()` no longer prints the file list of the
-  `zip` program.
+  `zip` program and no longer changes the working directory. A relative
+  `zip_path` is now taken relative to the working directory (previously
+  the archive ended up in the temporary staging folder), and the staging
+  folder is removed after zipping.
 - `show_template()`: corrected the file paths named in the split
   templates; the printed template now ends with a line break.
 - Vignettes: fixed links to other vignettes and removed links to help
