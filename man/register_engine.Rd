@@ -66,7 +66,7 @@ Wrappers can opt out of validation (e.g., during prototyping) by returning
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{register_engine(
   engine_name = "train_customtree",
-  file_path = "engines/train/train_customtree.R"
+  file_path = "/path/to/train_customtree.R"
 )
 }\if{html}{\out{</div>}}
 }

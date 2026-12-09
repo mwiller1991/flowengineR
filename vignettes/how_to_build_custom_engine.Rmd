@@ -151,7 +151,7 @@ This bypass mechanism is useful for meta-engines, prototypes, or non-functional 
 ```r
 register_engine(
   engine_name = "train_glm",
-  file_path = "engines/train/train_glm.R"
+  file_path = "/path/to/train_glm.R"  # your engine file
 )
 ```
 

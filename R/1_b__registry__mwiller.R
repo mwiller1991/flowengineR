@@ -46,7 +46,7 @@
 #' ```r
 #' register_engine(
 #'   engine_name = "train_customtree",
-#'   file_path = "engines/train/train_customtree.R"
+#'   file_path = "/path/to/train_customtree.R"
 #' )
 #' ```
 #'
