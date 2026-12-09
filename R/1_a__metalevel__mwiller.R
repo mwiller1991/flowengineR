@@ -211,11 +211,15 @@ continue_workflow <- function(control, split_output, execution_output) {
   publishing_results <- list()
   if (!is.null(control$engine_select$publish)) {
     log_msg("[CONTINUE] Running publishing engines...", level = "info", control = control)
+    # Create the output folder if needed (e.g. a folder set with the option
+    # flowengineR.output_folder that does not exist yet)
+    output_folder <- control$params$publish$output_folder %||% default_output_folder()
+    dir.create(output_folder, recursive = TRUE, showWarnings = FALSE)
     for (alias_publish in names(control$engine_select$publish)) {
       publish_info <- control$params$publish$params[[alias_publish]]
       obj_type <- publish_info$obj_type
       obj_name <- publish_info$obj_name
-      file_path <- file.path(control$params$publish$output_folder, alias_publish)
+      file_path <- file.path(output_folder, alias_publish)
       
       if (obj_type == "report") {
         object <- reports_results[[obj_name]]

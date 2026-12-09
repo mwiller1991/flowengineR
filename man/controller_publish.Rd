@@ -4,12 +4,19 @@
 \alias{controller_publish}
 \title{Controller: Publish Input Specification}
 \usage{
-controller_publish(output_folder = tempdir(), params = list())
+controller_publish(
+  output_folder = getOption("flowengineR.output_folder", tempdir()),
+  params = list()
+)
 }
 \arguments{
-\item{output_folder}{Character string. Directory in which all exports are stored.
-Defaults to the session's temporary directory (\code{\link[=tempdir]{tempdir()}}), which is deleted
-when the R session ends. Set a permanent folder to keep the exported files.}
+\item{output_folder}{Character string. Directory in which all exports are stored;
+the workflow creates it if it does not exist. Defaults to the option
+\code{flowengineR.output_folder} or, if it is not set, to the session's temporary
+directory (\code{\link[=tempdir]{tempdir()}}), which is deleted when the R session ends. To keep the
+exported files, set a permanent folder here, or for the whole session with
+\code{options(flowengineR.output_folder = "/path/to/results")} (see the section
+\emph{Package options} in \link{flowengineR-package}).}
 
 \item{params}{Named list. Engine-specific configuration. Default is empty list. Each name should match a \code{control$engine_select$publish} alias, and contain a list of export parameters (\code{obj_type}, \code{obj_name}, etc.).}
 }

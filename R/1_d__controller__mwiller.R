@@ -584,9 +584,13 @@ controller_report <- function(params = list()) {
 #' )
 #' ```
 #'
-#' @param output_folder Character string. Directory in which all exports are stored.
-#'   Defaults to the session's temporary directory ([tempdir()]), which is deleted
-#'   when the R session ends. Set a permanent folder to keep the exported files.
+#' @param output_folder Character string. Directory in which all exports are stored;
+#'   the workflow creates it if it does not exist. Defaults to the option
+#'   `flowengineR.output_folder` or, if it is not set, to the session's temporary
+#'   directory ([tempdir()]), which is deleted when the R session ends. To keep the
+#'   exported files, set a permanent folder here, or for the whole session with
+#'   `options(flowengineR.output_folder = "/path/to/results")` (see the section
+#'   *Package options* in [flowengineR-package]).
 #' @param params Named list. Engine-specific configuration. Default is empty list. Each name should match a `control$engine_select$publish` alias, and contain a list of export parameters (`obj_type`, `obj_name`, etc.).
 #'
 #' @return Named list. To be stored in \code{control$params$publish} and passed to the publishing engine(s). Compatible with all \code{flowengineR} modules.
@@ -598,7 +602,7 @@ controller_report <- function(params = list()) {
 #'   )
 #' )
 #' @export
-controller_publish <- function(output_folder = tempdir(),
+controller_publish <- function(output_folder = getOption("flowengineR.output_folder", tempdir()),
                                params = list()) {
   list(
     output_folder = output_folder,

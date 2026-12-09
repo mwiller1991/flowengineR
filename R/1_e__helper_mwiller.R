@@ -14,6 +14,35 @@
 
 
 #--------------------------------------------------------------------
+### Helper: Default Output Folder ###
+#--------------------------------------------------------------------
+#' Internal Helper: Default Output Folder
+#'
+#' Returns the folder in which flowengineR writes files when no folder is
+#' given: the value of the option `flowengineR.output_folder`, or the
+#' session's temporary directory ([tempdir()]) if the option is not set.
+#' The package only reads the option; users set it, e.g. with
+#' `options(flowengineR.output_folder = "/path/to/results")`.
+#'
+#' Used for the batchtools registries of the local and multicore execution
+#' engines, the archive of [build_engine_with_llm_zip()] and the publishing
+#' step if `control$params$publish$output_folder` is missing.
+#' [controller_publish()] reads the option directly in its default.
+#'
+#' @return A single folder path (character string).
+#' @keywords internal
+default_output_folder <- function() {
+  folder <- getOption("flowengineR.output_folder", tempdir())
+  if (!is.character(folder) || length(folder) != 1L || is.na(folder) || !nzchar(folder)) {
+    stop("The option 'flowengineR.output_folder' must be a single folder path, ",
+         "e.g. options(flowengineR.output_folder = \"/path/to/results\").",
+         call. = FALSE)
+  }
+  folder
+}
+
+
+#--------------------------------------------------------------------
 ### Helper: Internal Logging Function with Colors (Extended with 'error') ###
 #--------------------------------------------------------------------
 #' Helper: Internal Logging Function with Colors
