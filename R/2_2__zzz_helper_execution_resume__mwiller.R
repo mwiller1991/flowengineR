@@ -23,17 +23,19 @@
 #' **Usage Example:**
 #' ```r
 #' resume_object <- prepare_resume_from_slurm_array(
-#'   control_path = "slurm_inputs/control_base.rds",
-#'   split_output_path = "slurm_inputs/split_output.rds",
-#'   result_dir = "slurm_outputs/"
+#'   control_path = "/path/to/shared/slurm_inputs/control_base.rds",
+#'   split_output_path = "/path/to/shared/slurm_inputs/split_output.rds",
+#'   result_dir = "/path/to/shared/slurm_outputs"
 #' )
 #'
 #' result <- resume_workflow(resume_object)
 #' ```
 #'
-#' @param control_path Path to the serialized control object (`.rds`). Default: `"slurm_inputs/control_base.rds"`.
-#' @param split_output_path Path to the serialized split output (`.rds`). Default: `"slurm_inputs/split_output.rds"`.
-#' @param result_dir Directory containing the result files `result_split_<id>.rds`. Default: `"slurm_outputs"`.
+#' @param control_path Path to the serialized control object (`control_base.rds`
+#'   in the `output_folder` of the `execution_basic_slurm_array` engine).
+#' @param split_output_path Path to the serialized split output
+#'   (`split_output.rds` in the same folder).
+#' @param result_dir Directory containing the result files `result_split_<id>.rds`.
 #' @param metadata Optional named list of metadata to include in the resume object (e.g., `engine`, `timestamp`).
 #'
 #' @return A validated resume object compatible with `resume_workflow()`.
@@ -82,9 +84,9 @@
 #' unlink(dir, recursive = TRUE)
 #' @export
 prepare_resume_from_slurm_array <- function(
-    control_path = "slurm_inputs/control_base.rds",
-    split_output_path = "slurm_inputs/split_output.rds",
-    result_dir = "slurm_outputs",
+    control_path,
+    split_output_path,
+    result_dir,
     metadata = list(engine = "SLURM_ARRAY", timestamp = Sys.time())
 ) {
   # Load control and split definitions

@@ -32,3 +32,9 @@ test_that("splitter engines called directly leave the random number state unchan
                      splitters[[engine]](control)$splits, info = engine)
   }
 })
+
+test_that("prepare_resume_from_slurm_array() has no default paths", {
+  path_args <- formals(prepare_resume_from_slurm_array)[
+    c("control_path", "split_output_path", "result_dir")]
+  expect_true(all(vapply(path_args, function(x) identical(x, quote(expr = )), logical(1))))
+})

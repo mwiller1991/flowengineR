@@ -5,18 +5,20 @@
 \title{Helper: Prepare Resume Object from SLURM Array Execution}
 \usage{
 prepare_resume_from_slurm_array(
-  control_path = "slurm_inputs/control_base.rds",
-  split_output_path = "slurm_inputs/split_output.rds",
-  result_dir = "slurm_outputs",
+  control_path,
+  split_output_path,
+  result_dir,
   metadata = list(engine = "SLURM_ARRAY", timestamp = Sys.time())
 )
 }
 \arguments{
-\item{control_path}{Path to the serialized control object (\code{.rds}). Default: \code{"slurm_inputs/control_base.rds"}.}
+\item{control_path}{Path to the serialized control object (\code{control_base.rds}
+in the \code{output_folder} of the \code{execution_basic_slurm_array} engine).}
 
-\item{split_output_path}{Path to the serialized split output (\code{.rds}). Default: \code{"slurm_inputs/split_output.rds"}.}
+\item{split_output_path}{Path to the serialized split output
+(\code{split_output.rds} in the same folder).}
 
-\item{result_dir}{Directory containing the result files \verb{result_split_<id>.rds}. Default: \code{"slurm_outputs"}.}
+\item{result_dir}{Directory containing the result files \verb{result_split_<id>.rds}.}
 
 \item{metadata}{Optional named list of metadata to include in the resume object (e.g., \code{engine}, \code{timestamp}).}
 }
@@ -49,9 +51,9 @@ and reside in the defined result directory.
 \strong{Usage Example:}
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{resume_object <- prepare_resume_from_slurm_array(
-  control_path = "slurm_inputs/control_base.rds",
-  split_output_path = "slurm_inputs/split_output.rds",
-  result_dir = "slurm_outputs/"
+  control_path = "/path/to/shared/slurm_inputs/control_base.rds",
+  split_output_path = "/path/to/shared/slurm_inputs/split_output.rds",
+  result_dir = "/path/to/shared/slurm_outputs"
 )
 
 result <- resume_workflow(resume_object)
