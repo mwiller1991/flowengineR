@@ -26,7 +26,7 @@ The `control` object is the central configuration element in the `flowengineR` f
 
 A complete `control` object is a named list with the following top-level components:
 
-- `settings`: global options and logging
+- `settings`: general options and logging
 - `data`: dataset and variable configuration
 - `engine_select`: engine types used in the workflow
 - `params`: engine-specific configurations passed to controller functions
@@ -37,7 +37,7 @@ Each section is optional and can be partially filled. Defaults are inserted auto
 
 ## 📦 1. `settings`
 
-Defines global behavior of the workflow, such as logging or output type.
+Defines workflow-wide behavior, such as logging or output type.
 
 ```r
 settings = list(

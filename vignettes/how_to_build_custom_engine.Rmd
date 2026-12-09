@@ -124,7 +124,7 @@ default_params_train_glm <- function() {
 
 ### Registration Convention
 
-Before an engine can be used via the control object, it must first be registered in the global engine registry using the `register_engine()` function.
+Before an engine can be used via the control object, it must first be registered in the package's engine registry using the `register_engine()` function.
 
 This function loads an external R script containing the three required components and validates their structure. It ensures full modularity and plug-in capability.
 
