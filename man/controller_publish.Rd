@@ -7,7 +7,7 @@
 controller_publish(output_folder = tempdir(), params = list())
 }
 \arguments{
-\item{output_folder}{Character string. Global directory path to store all exports.
+\item{output_folder}{Character string. Directory in which all exports are stored.
 Defaults to the session's temporary directory (\code{\link[=tempdir]{tempdir()}}), which is deleted
 when the R session ends. Set a permanent folder to keep the exported files.}
 
@@ -18,7 +18,7 @@ Named list. To be stored in \code{control$params$publish} and passed to the publ
 }
 \description{
 Generates a standardized input structure for publishing engines in the flowengineR
-workflow. This includes both a global output folder and per-alias settings for how
+workflow. This includes a common output folder and per-alias settings for how
 specific content (e.g., reports or reportelements) should be exported.
 }
 \details{

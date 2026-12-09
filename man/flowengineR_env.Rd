@@ -20,7 +20,7 @@ via the \code{.onLoad()} hook using the \code{register_default_engines()} functi
 
 \strong{Purpose:}
 \itemize{
-\item Encapsulates engine wrapper definitions to avoid polluting the global environment.
+\item Keeps all engine wrappers inside the package namespace.
 \item Enables fast and consistent internal access to all pre-registered engine wrappers.
 }
 

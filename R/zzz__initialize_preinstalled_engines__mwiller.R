@@ -13,7 +13,7 @@
 #' via the `.onLoad()` hook using the `register_default_engines()` function.
 #'
 #' **Purpose:**
-#' - Encapsulates engine wrapper definitions to avoid polluting the global environment.
+#' - Keeps all engine wrappers inside the package namespace.
 #' - Enables fast and consistent internal access to all pre-registered engine wrappers.
 #'
 #' **Access pattern:**
@@ -35,7 +35,7 @@ flowengineR_env <- new.env(parent = emptyenv())
 #' **Purpose:**
 #' - Ensures that all engine wrappers are available in a single, accessible object.
 #' - Supports dynamic workflows using engine names (e.g., `"train_lm"`, `"eval_mse"`, etc.).
-#' - Avoids runtime redefinition or reliance on the global environment.
+#' - Avoids runtime redefinition of engine wrappers.
 #'
 #' **Structure of `flowengineR_env$engines`:**
 #' - A named list where each element is a wrapper function.

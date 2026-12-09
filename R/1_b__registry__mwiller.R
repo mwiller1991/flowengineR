@@ -3,7 +3,7 @@
 #--------------------------------------------------------------------
 #' Register an Engine in the flowengineR Framework
 #'
-#' Dynamically loads, validates, and registers a new engine into the global `engines` registry.
+#' Dynamically loads, validates, and registers a new engine in the package's internal engine registry.
 #' This function is a central building block of the `flowengineR` modular architecture, allowing
 #' users to integrate custom engines for preprocessing, training, postprocessing, evaluation,
 #' reporting, publishing, and execution.

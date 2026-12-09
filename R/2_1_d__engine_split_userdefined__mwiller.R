@@ -127,7 +127,7 @@ wrapper_split_userdefined <- function(control) {
 #' It is intended for workflows where splitting happens outside the framework.
 #'
 #' **Purpose:**
-#' - Registers the engine in the global system.
+#' - Makes the engine available in the package's engine registry.
 #' - Ensures compatibility with engine registration and validation logic.
 #' - Not used during execution.
 #'

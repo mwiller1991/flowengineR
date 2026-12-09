@@ -552,7 +552,7 @@ controller_report <- function(params = list()) {
 #' Controller: Publish Input Specification
 #'
 #' Generates a standardized input structure for publishing engines in the flowengineR
-#' workflow. This includes both a global output folder and per-alias settings for how 
+#' workflow. This includes a common output folder and per-alias settings for how 
 #' specific content (e.g., reports or reportelements) should be exported.
 #'
 #' Designed to support flexible export of results, including batch publishing of various
@@ -584,7 +584,7 @@ controller_report <- function(params = list()) {
 #' )
 #' ```
 #'
-#' @param output_folder Character string. Global directory path to store all exports.
+#' @param output_folder Character string. Directory in which all exports are stored.
 #'   Defaults to the session's temporary directory ([tempdir()]), which is deleted
 #'   when the R session ends. Set a permanent folder to keep the exported files.
 #' @param params Named list. Engine-specific configuration. Default is empty list. Each name should match a `control$engine_select$publish` alias, and contain a list of export parameters (`obj_type`, `obj_name`, etc.).

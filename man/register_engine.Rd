@@ -16,7 +16,7 @@ register_engine(engine_name, file_path)
 engine in \code{flowengineR_env$engines[[engine_name]]} if it is valid.
 }
 \description{
-Dynamically loads, validates, and registers a new engine into the global \code{engines} registry.
+Dynamically loads, validates, and registers a new engine in the package's internal engine registry.
 This function is a central building block of the \code{flowengineR} modular architecture, allowing
 users to integrate custom engines for preprocessing, training, postprocessing, evaluation,
 reporting, publishing, and execution.

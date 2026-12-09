@@ -20,7 +20,7 @@ and automatically called when the package is loaded.
 \itemize{
 \item Ensures that all engine wrappers are available in a single, accessible object.
 \item Supports dynamic workflows using engine names (e.g., \code{"train_lm"}, \code{"eval_mse"}, etc.).
-\item Avoids runtime redefinition or reliance on the global environment.
+\item Avoids runtime redefinition of engine wrappers.
 }
 
 \strong{Structure of \code{flowengineR_env$engines}:}
