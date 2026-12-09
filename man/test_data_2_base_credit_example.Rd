@@ -32,7 +32,6 @@ All values are artificially generated and do not represent real people or
 financial data.
 }
 \examples{
-data(test_data_2_base_credit_example)
 head(test_data_2_base_credit_example)
 
 # Example variable setup

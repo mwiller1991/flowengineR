@@ -20,7 +20,6 @@
 #' @usage data(test_data_1_base_insurance_example)
 #'
 #' @examples
-#' data(test_data_1_base_insurance_example)
 #' head(test_data_1_base_insurance_example)
 #'
 #' # Example variable setup
@@ -69,7 +68,6 @@
 #' @usage data(test_data_2_base_credit_example)
 #'
 #' @examples
-#' data(test_data_2_base_credit_example)
 #' head(test_data_2_base_credit_example)
 #'
 #' # Example variable setup

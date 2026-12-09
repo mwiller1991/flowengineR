@@ -24,7 +24,6 @@ It includes pre-encoded dummy variables and is designed to illustrate regression
 All values are randomly generated for illustrative purposes and do not reflect real-world individuals or institutions.
 }
 \examples{
-data(test_data_1_base_insurance_example)
 head(test_data_1_base_insurance_example)
 
 # Example variable setup
