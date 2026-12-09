@@ -23,6 +23,9 @@
 #' @keywords internal
 engine_publish_pdf_basis <- function(report, file_path, params = NULL) {
   rmd_file <- tempfile(fileext = ".Rmd")
+  figfiles <- character(0)
+  # The intermediate files in tempdir() are removed when the function exits
+  on.exit(unlink(c(rmd_file, figfiles)), add = TRUE)
   rmd_content <- c(
     "---",
     "output: pdf_document",
@@ -42,6 +45,7 @@ engine_publish_pdf_basis <- function(report, file_path, params = NULL) {
                          "knitr::kable(element$content)", "```", "")
       } else if (element$type == "plot") {
         figfile <- tempfile(fileext = ".png")
+        figfiles <- c(figfiles, figfile)
         grDevices::png(figfile, width = 800, height = 600, res = 120)
         print(element$content)
         grDevices::dev.off()

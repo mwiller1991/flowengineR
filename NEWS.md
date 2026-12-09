@@ -54,6 +54,8 @@ First release on CRAN.
   unchanged (`openxlsx` initialised the random number generator).
 - `prepare_resume_from_slurm_array()` no longer has default paths:
   `control_path`, `split_output_path` and `result_dir` must be given.
+- `publish_pdf_basis` removes its intermediate files (`.Rmd` file and
+  figures) from `tempdir()`.
 
 ## 🔧 Fixes
 
