@@ -22,7 +22,12 @@ First release on CRAN.
   directory: `controller_publish()` now uses `tempdir()`, and the local
   and multicore batchtools engines create their registry in a subfolder
   of `tempdir()`. Set `output_folder` or `registry_folder` explicitly to
-  keep the files.
+  keep the files, or set a folder for the whole session with
+  `options(flowengineR.output_folder = "/path/to/results")`: it is then
+  used instead of `tempdir()` by `controller_publish()`, these registries
+  and `build_engine_with_llm_zip()`, and created if needed. The option is
+  described on the new package help page `?flowengineR`, in the Getting
+  Started vignette and in the README.
 - An existing registry folder is now only replaced if it is empty or
   holds a previous batchtools registry; any other folder is left
   untouched and an error is raised.

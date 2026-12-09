@@ -74,6 +74,11 @@ results <- run_workflow()
 results$aggregated_results$mse
 ```
 
+Files that `flowengineR` writes (publishing engines, batchtools registries,
+LLM engine builder) go to `tempdir()` unless you choose a folder, for example
+for the whole session with
+`options(flowengineR.output_folder = "/path/to/results")` (see `?flowengineR`).
+
 ------------------------------------------------------------------------
 
 ## 📚 Learn more

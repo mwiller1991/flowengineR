@@ -172,6 +172,24 @@ first_split$output_train$model   # trained model of the first split
 
 ---
 
+## 📁 Files and Output Folder
+
+Some steps write files: the publishing engines (e.g. PDF or Excel), the
+batchtools execution engines (their registry) and `build_engine_with_llm_zip()`.
+Unless you name a folder, they write to the session's temporary directory
+(`tempdir()`), which is deleted when R ends. To keep the files, give a folder in
+the call, e.g. `controller_publish(output_folder = ...)`, or set one for the
+whole session:
+
+```r
+options(flowengineR.output_folder = "/path/to/results")
+```
+
+The folder is created when it is needed. Details: `?flowengineR`, section
+*Package options*.
+
+---
+
 ## 🧪 Logging and Debugging
 
 `flowengineR` includes a built-in logging system to improve transparency and simplify debugging throughout the entire workflow.

@@ -108,6 +108,15 @@ control$params$publish <- controller_publish(
 )
 ```
 
+If `output_folder` is not given, `controller_publish()` uses the folder set by
+the option `flowengineR.output_folder` or, if the option is not set,
+`tempdir()`. To collect the files of all workflows of a session in one place,
+set the option once, e.g. `options(flowengineR.output_folder = "/path/to/results")`;
+the folder is created when the workflow publishes. The batchtools registries of
+the local and multicore execution engines and the archive of
+`build_engine_with_llm_zip()` use the same folder. Details: `?flowengineR`,
+section *Package options*.
+
 ---
 
 ## 🛠️ Writing Your Own Publishing Engine
