@@ -26,11 +26,14 @@
 #'   above (e.g., "eval").
 #' @param task_description Character. The plain-language goal the engine should achieve.
 #' @param zip_path Optional output path for the final zip file. Defaults to a
-#'   file in [tempdir()].
+#'   file in the folder set by the option `flowengineR.output_folder`, or in
+#'   [tempdir()] if the option is not set; a missing folder is created (see the
+#'   section *Package options* in [flowengineR-package]).
 #'
 #' @return Path to the created zip file.
 #' @examples
 #' # Writes a ZIP archive with prompt, reference engine and vignette to tempdir()
+#' # (or to the folder set with options(flowengineR.output_folder = ...))
 #' if (nzchar(Sys.which(Sys.getenv("R_ZIPCMD", "zip")))) {
 #'   zip_file <- build_engine_with_llm_zip("eval", "The median of all predictions.")
 #'   file.exists(zip_file)
@@ -144,7 +147,8 @@ build_engine_with_llm_zip <- function(engine_type,
   
   # 4) Zip all
   if (is.null(zip_path)) {
-    zip_path <- file.path(tempdir(), paste0("llm_package_", engine_type, ".zip"))
+    zip_path <- file.path(default_output_folder(), paste0("llm_package_", engine_type, ".zip"))
+    dir.create(dirname(zip_path), recursive = TRUE, showWarnings = FALSE)
   }
   # -j stores the files without their folder, so the working directory
   # does not need to change; the staging folder is removed afterwards

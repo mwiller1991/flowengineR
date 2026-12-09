@@ -24,6 +24,7 @@ sets it. It is the default for:
 \item \code{registry_folder} of the execution engines \code{execution_basic_batchtools_local},
 \code{execution_basic_batchtools_multicore} and
 \code{execution_adaptive_output_batchtools_multicore} (subfolders \verb{bt_registry_*}).
+\item \code{zip_path} of \code{\link[=build_engine_with_llm_zip]{build_engine_with_llm_zip()}} (file \verb{llm_package_<type>.zip}).
 }
 }
 }

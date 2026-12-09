@@ -84,3 +84,12 @@ test_that("a batchtools registry is created in the option folder", {
                    file.path(dir, "bt_registry_basic"))
   expect_true(file.exists(file.path(dir, "bt_registry_basic", "registry.rds")))
 })
+
+test_that("build_engine_with_llm_zip() writes to the option folder by default", {
+  skip_if_not(nzchar(Sys.which(Sys.getenv("R_ZIPCMD", "zip"))), "no zip program available")
+  dir <- file.path(withr::local_tempdir(), "llm")
+  withr::local_options(flowengineR.output_folder = dir)
+  zip_file <- suppressMessages(build_engine_with_llm_zip("eval", "Test."))
+  expect_identical(zip_file, file.path(dir, "llm_package_eval.zip"))
+  expect_true(file.exists(zip_file))
+})

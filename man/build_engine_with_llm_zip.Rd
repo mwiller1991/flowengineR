@@ -13,7 +13,9 @@ above (e.g., "eval").}
 \item{task_description}{Character. The plain-language goal the engine should achieve.}
 
 \item{zip_path}{Optional output path for the final zip file. Defaults to a
-file in \code{\link[=tempdir]{tempdir()}}.}
+file in the folder set by the option \code{flowengineR.output_folder}, or in
+\code{\link[=tempdir]{tempdir()}} if the option is not set; a missing folder is created (see the
+section \emph{Package options} in \link{flowengineR-package}).}
 }
 \value{
 Path to the created zip file.
@@ -48,6 +50,7 @@ Creates a zip file containing:
 }
 \examples{
 # Writes a ZIP archive with prompt, reference engine and vignette to tempdir()
+# (or to the folder set with options(flowengineR.output_folder = ...))
 if (nzchar(Sys.which(Sys.getenv("R_ZIPCMD", "zip")))) {
   zip_file <- build_engine_with_llm_zip("eval", "The median of all predictions.")
   file.exists(zip_file)

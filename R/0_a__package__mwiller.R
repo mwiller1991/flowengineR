@@ -14,6 +14,7 @@
 #'   - `registry_folder` of the execution engines `execution_basic_batchtools_local`,
 #'     `execution_basic_batchtools_multicore` and
 #'     `execution_adaptive_output_batchtools_multicore` (subfolders `bt_registry_*`).
+#'   - `zip_path` of [build_engine_with_llm_zip()] (file `llm_package_<type>.zip`).
 #'
 #' @seealso [run_workflow()] to run a workflow, and the vignette
 #'   `vignette("getting_started", package = "flowengineR")` for a first example.
