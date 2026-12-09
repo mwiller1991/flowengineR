@@ -56,6 +56,14 @@ First release on CRAN.
   `control_path`, `split_output_path` and `result_dir` must be given.
 - `publish_pdf_basis` removes its intermediate files (`.Rmd` file and
   figures) from `tempdir()`.
+- Documentation, vignettes and control templates no longer use paths in
+  the home directory or relative to the working directory; they use
+  `tempdir()` or placeholders such as `/path/to/shared/`. Examples and
+  vignettes remove the files they write to `tempdir()`, and the dataset
+  examples no longer call `data()`.
+- Tests set their seeds only locally (`withr::local_seed()`), attach no
+  packages and remove the batchtools registries they create in
+  `tempdir()`.
 
 ## 🔧 Fixes
 
