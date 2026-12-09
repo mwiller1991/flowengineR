@@ -30,16 +30,16 @@ with all built-in and user-defined execution engines and ensures extensibility.
 
 \strong{Standardized Structure:}
 \itemize{
-\item \code{params}: A named list of engine-specific parameters (e.g., \code{ncpus}, \code{output_folder}, \code{max_splits}).
+\item \code{params}: A named list of engine-specific parameters (e.g., \code{ncpus}, \code{registry_folder}, \code{max_splits}).
 }
 
 \strong{Usage Example:}
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{control$params$execution <- controller_execution(
   params = list(
-    output_folder = "results/batch/",
+    registry_folder = file.path(tempdir(), "bt_registry"),
     max_splits = 30,
-    ncpus = 4
+    ncpus = 2
   )
 )
 }\if{html}{\out{</div>}}

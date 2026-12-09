@@ -126,7 +126,7 @@ These engines write `control` and `split_output` to disk and expect external sys
 To continue the workflow afterward, use the controller `controller_resume_execution()` in combination with `resume_workflow()`:
 
 ```r
-workflow_results <- readRDS("slurm_outputs/workflow_results.rds")
+workflow_results <- readRDS("/path/to/shared/workflow_results.rds")
 resume_object <- controller_resume_execution(
   control = control,
   split_output = split_output,

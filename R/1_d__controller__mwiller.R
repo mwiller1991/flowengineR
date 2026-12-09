@@ -132,15 +132,15 @@ controller_split <- function(seed = 123, target_var = "default", params = list()
 #' - Supports customization for parallelization, stability checks, and output persistence.
 #'
 #' **Standardized Structure:**
-#' - `params`: A named list of engine-specific parameters (e.g., `ncpus`, `output_folder`, `max_splits`).
+#' - `params`: A named list of engine-specific parameters (e.g., `ncpus`, `registry_folder`, `max_splits`).
 #'
 #' **Usage Example:**
 #' ```r
 #' control$params$execution <- controller_execution(
 #'   params = list(
-#'     output_folder = "results/batch/",
+#'     registry_folder = file.path(tempdir(), "bt_registry"),
 #'     max_splits = 30,
-#'     ncpus = 4
+#'     ncpus = 2
 #'   )
 #' )
 #' ```
@@ -630,7 +630,7 @@ controller_publish <- function(output_folder = tempdir(),
 #'
 #' **Usage Example:**
 #' ```r
-#' workflow_results <- readRDS("path/to/slurm_results.rds")
+#' workflow_results <- readRDS("/path/to/shared/workflow_results.rds")
 #' resume_object <- controller_resume_execution(
 #'   control = control,
 #'   split_output = split_output,

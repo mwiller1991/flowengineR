@@ -45,7 +45,7 @@ This object is created via \code{initialize_output_execution()} inside this cont
 
 \strong{Usage Example:}
 
-\if{html}{\out{<div class="sourceCode r">}}\preformatted{workflow_results <- readRDS("path/to/slurm_results.rds")
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{workflow_results <- readRDS("/path/to/shared/workflow_results.rds")
 resume_object <- controller_resume_execution(
   control = control,
   split_output = split_output,
