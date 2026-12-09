@@ -34,7 +34,7 @@ This engine runs one workflow split per job using the `batchtools` framework. Ea
 
 | Parameter         | Type            | Default                                             | Description                                 |
 |------------------|------------------|-----------------------------------------------------|---------------------------------------------|
-| `registry_folder`| character        | `file.path(tempdir(), "bt_registry_basic")`| Folder to store the registry                |
+| `registry_folder`| character        | subfolder `bt_registry_basic` of the output folder (option `flowengineR.output_folder`, default `tempdir()`) | Folder to store the registry |
 | `seed`           | integer          | `123`                                               | Seed for reproducibility                    |
 | `required_packages` | character[]   | `character(0)`                                      | Packages to load inside each job            |
 | `resources`      | list             | `{ncpus=1, memory=2048, walltime=3600}`             | Resource constraints per job                |

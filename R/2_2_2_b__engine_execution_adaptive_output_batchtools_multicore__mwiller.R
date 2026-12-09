@@ -63,7 +63,7 @@ engine_execution_adaptive_output_batchtools_multicore <- function(control) {
 #' - `custom_stability_function` *(function or NULL)*: Optional custom convergence function.
 #' - `seed_base` *(integer)*: Base seed; seed for split `i` is `seed_base + i`.
 #' - `n_splits_per_iteration` *(integer >= 1)*: Number of splits executed per batch (parallel jobs).
-#' - `registry_folder` *(character)*: Path to writeable batchtools registry folder.
+#' - `registry_folder` *(character)*: Path to writeable batchtools registry folder. Default: subfolder `bt_registry_adaptive_output_multicore` of the option `flowengineR.output_folder`, or of [tempdir()] if the option is not set.
 #' - `seed` *(integer)*: Seed for initializing batchtools registry.
 #' - `required_packages` *(character vector)*: Required packages on each job node.
 #' - `ncpus` *(integer >= 1)*: Number of CPUs used per job.
@@ -291,7 +291,7 @@ default_params_execution_adaptive_output_batchtools_multicore <- function() {
     custom_stability_function = NULL,
     seed_base = 2000,
     n_splits_per_iteration = 3,
-    registry_folder = file.path(tempdir(), "bt_registry_adaptive_output_multicore"),
+    registry_folder = file.path(default_output_folder(), "bt_registry_adaptive_output_multicore"),
     seed = 123,
     required_packages = character(0),
     ncpus = getOption("mc.cores", 2L)

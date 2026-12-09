@@ -21,6 +21,9 @@ is created when it is needed. The package only reads this option and never
 sets it. It is the default for:
 \itemize{
 \item \code{output_folder} of \code{\link[=controller_publish]{controller_publish()}} (files of the publishing engines).
+\item \code{registry_folder} of the execution engines \code{execution_basic_batchtools_local},
+\code{execution_basic_batchtools_multicore} and
+\code{execution_adaptive_output_batchtools_multicore} (subfolders \verb{bt_registry_*}).
 }
 }
 }

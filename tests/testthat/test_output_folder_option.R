@@ -56,3 +56,31 @@ test_that("the publishing step creates the output folder", {
   expect_identical(normalizePath(dirname(res$publishing$metrics_excel$path)),
                    normalizePath(dir))
 })
+
+test_that("the default batchtools registries follow the option", {
+  dir <- file.path(withr::local_tempdir(), "results")
+  withr::local_options(flowengineR.output_folder = dir)
+  expect_identical(default_params_execution_basic_batchtools_local()$registry_folder,
+                   file.path(dir, "bt_registry_basic"))
+  expect_identical(default_params_execution_basic_batchtools_multicore()$registry_folder,
+                   file.path(dir, "bt_registry_basic_multicore"))
+  expect_identical(default_params_execution_adaptive_output_batchtools_multicore()$registry_folder,
+                   file.path(dir, "bt_registry_adaptive_output_multicore"))
+
+  withr::local_options(flowengineR.output_folder = NULL)
+  expect_identical(default_params_execution_basic_batchtools_local()$registry_folder,
+                   file.path(tempdir(), "bt_registry_basic"))
+})
+
+test_that("a batchtools registry is created in the option folder", {
+  dir <- file.path(withr::local_tempdir(), "new", "results")
+  withr::local_options(flowengineR.output_folder = dir)
+  control <- list(
+    settings = list(log = list(log_show = FALSE), global_seed = 1),
+    engine_select = list(execution = "execution_basic_batchtools_local")
+  )
+  res <- suppressMessages(run_workflow(control))
+  expect_identical(res$execution_output$specific_output$registry,
+                   file.path(dir, "bt_registry_basic"))
+  expect_true(file.exists(file.path(dir, "bt_registry_basic", "registry.rds")))
+})

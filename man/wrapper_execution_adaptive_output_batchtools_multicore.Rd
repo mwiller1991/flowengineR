@@ -52,7 +52,7 @@ Allowed values:
 \item \code{custom_stability_function} \emph{(function or NULL)}: Optional custom convergence function.
 \item \code{seed_base} \emph{(integer)}: Base seed; seed for split \code{i} is \code{seed_base + i}.
 \item \code{n_splits_per_iteration} \emph{(integer >= 1)}: Number of splits executed per batch (parallel jobs).
-\item \code{registry_folder} \emph{(character)}: Path to writeable batchtools registry folder.
+\item \code{registry_folder} \emph{(character)}: Path to writeable batchtools registry folder. Default: subfolder \code{bt_registry_adaptive_output_multicore} of the option \code{flowengineR.output_folder}, or of \code{\link[=tempdir]{tempdir()}} if the option is not set.
 \item \code{seed} \emph{(integer)}: Seed for initializing batchtools registry.
 \item \code{required_packages} \emph{(character vector)}: Required packages on each job node.
 \item \code{ncpus} \emph{(integer >= 1)}: Number of CPUs used per job.

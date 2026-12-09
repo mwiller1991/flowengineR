@@ -29,7 +29,7 @@ and collects results into a standardized format.
 
 \strong{Engine-Specific Parameters (\code{control$params$execution$params}):}
 \itemize{
-\item \code{registry_folder} \emph{(character, default = \code{file.path(tempdir(), "bt_registry_basic")})}: Folder for the batchtools registry.
+\item \code{registry_folder} \emph{(character)}: Folder for the batchtools registry. Default: subfolder \code{bt_registry_basic} of the option \code{flowengineR.output_folder}, or of \code{\link[=tempdir]{tempdir()}} if the option is not set.
 \item \code{seed} \emph{(integer, default = 123)}: Seed for the registry.
 \item \code{required_packages} \emph{(character vector)}: Packages to be loaded inside each job.
 \item \code{resources} \emph{(list)}: Batchtools resource constraints per job:

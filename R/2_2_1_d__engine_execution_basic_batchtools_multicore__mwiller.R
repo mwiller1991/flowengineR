@@ -52,7 +52,7 @@ engine_execution_basic_batchtools_multicore <- function(control, split) {
 #'
 #' **Engine-Specific Parameters (`control$params$execution$params`):**
 #' - `registry_folder` *(character)*: Folder where the batchtools registry will be stored.  
-#'   *Default:* `file.path(tempdir(), "bt_registry_basic_multicore")`
+#'   *Default:* subfolder `bt_registry_basic_multicore` of the option `flowengineR.output_folder`, or of [tempdir()] if the option is not set.
 #' - `seed` *(integer)*: Seed for registry initialization. *Default:* `123`
 #' - `required_packages` *(character vector)*: R packages to load within each batchtools job. *Default:* `character(0)`
 #' - `ncpus` *(integer)*: Number of parallel cores to use. *Default:* `getOption("mc.cores", 2L)`
@@ -178,7 +178,7 @@ wrapper_execution_basic_batchtools_multicore <- function(control, split_output) 
 #' @keywords internal
 default_params_execution_basic_batchtools_multicore <- function() {
   list(
-    registry_folder = file.path(tempdir(), "bt_registry_basic_multicore"),
+    registry_folder = file.path(default_output_folder(), "bt_registry_basic_multicore"),
     seed = 123,
     required_packages = character(0),
     ncpus = getOption("mc.cores", 2L)

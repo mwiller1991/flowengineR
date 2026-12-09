@@ -46,7 +46,7 @@ engine_execution_basic_batchtools_local <- function(control, split) {
 #' - `control$params$execution$params`: Optional engine-specific parameters (see below).
 #'
 #' **Engine-Specific Parameters (`control$params$execution$params`):**
-#' - `registry_folder` *(character, default = `file.path(tempdir(), "bt_registry_basic")`)*: Folder for the batchtools registry.
+#' - `registry_folder` *(character)*: Folder for the batchtools registry. Default: subfolder `bt_registry_basic` of the option `flowengineR.output_folder`, or of [tempdir()] if the option is not set.
 #' - `seed` *(integer, default = 123)*: Seed for the registry.
 #' - `required_packages` *(character vector)*: Packages to be loaded inside each job.
 #' - `resources` *(list)*: Batchtools resource constraints per job:
@@ -158,7 +158,7 @@ wrapper_execution_basic_batchtools_local <- function(control, split_output) {
 #' - Used by the wrapper to configure the batchtools registry and job resources.
 #'
 #' **Default Parameters:**
-#' - `registry_folder`: Folder where the batchtools registry will be stored (default: a subfolder of `tempdir()`).
+#' - `registry_folder`: Folder where the batchtools registry will be stored (default: subfolder `bt_registry_basic` of the option `flowengineR.output_folder`, or of `tempdir()` if it is not set).
 #' - `seed`: Seed value used for the batchtools registry (default: `123`).
 #' - `required_packages`: Character vector of R package names to be loaded in each job (default: empty).
 #' - `resources`: Named list of resource constraints for each job, passed to `submitJobs()`:
@@ -172,7 +172,7 @@ wrapper_execution_basic_batchtools_local <- function(control, split_output) {
 #' @keywords internal
 default_params_execution_basic_batchtools_local <- function() {
   list(
-    registry_folder = file.path(tempdir(), "bt_registry_basic"),
+    registry_folder = file.path(default_output_folder(), "bt_registry_basic"),
     seed = 123,
     required_packages = character(0),
     resources = list(ncpus = 1, memory = 2048, walltime = 3600)
