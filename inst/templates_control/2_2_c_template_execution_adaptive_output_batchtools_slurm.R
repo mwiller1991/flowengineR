@@ -21,7 +21,7 @@ control$params$execution <- controller_execution(
     registry_folder = "/path/to/shared/bt_registry_slurm", # Must be writeable on submit node
     slurm_template = "/path/to/slurm.tmpl",  # SLURM job template
     seed = 123,                           # Registry initialization seed
-    required_packages = c("caret", "dplyr"),   # Load on each worker
+    required_packages = c("caret"),     # Load on each worker
     resources = list(                     # SLURM job configuration
       ncpus = 2,
       memory = 4096,

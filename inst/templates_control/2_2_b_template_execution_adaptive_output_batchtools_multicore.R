@@ -20,8 +20,8 @@ control$params$execution <- controller_execution(
     n_splits_per_iteration = 3,           # Number of splits per iteration (i.e., parallel jobs)
     registry_folder = file.path(tempdir(), "bt_registry_adaptive_output_multicore"), # use a permanent folder to keep the registry
     seed = 123,                           # Random seed used for registry setup
-    required_packages = c("caret", "dplyr"), # Ensure all dependencies are loaded per job
-    ncpus = 4                             # Number of cores per parallel job (multicore backend)
+    required_packages = c("caret"),     # Ensure all dependencies are loaded per job
+    ncpus = 2                             # Number of cores per parallel job (multicore backend)
   )
 )
 
