@@ -1,4 +1,4 @@
-# flowengineR 1.1.0
+# flowengineR 1.1.1
 
 First release on CRAN.
 

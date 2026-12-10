@@ -1,7 +1,7 @@
 Package: flowengineR
 Type: Package
 Title: Modular Framework for Fair and Reproducible Workflow Design
-Version: 1.1.0
+Version: 1.1.1
 Authors@R: c(
     person("Maximilian", "Willer", email = "willer.maximilian@googlemail.com",
            role = c("aut", "cre", "cph"),

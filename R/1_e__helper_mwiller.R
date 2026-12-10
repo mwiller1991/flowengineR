@@ -329,7 +329,7 @@ resolve_engine_name <- function(engine_name) {
   }
   current <- unname(renamed_engines[engine_name])
   if (!engine_name %in% flowengineR_env$renamed_notified) {
-    message(sprintf(paste0("Engine '%s' was renamed to '%s' in flowengineR 1.1.0. ",
+    message(sprintf(paste0("Engine '%s' was renamed to '%s' in flowengineR 1.1.1. ",
                            "The old name still works; please update your control object."),
                     engine_name, current))
     flowengineR_env$renamed_notified <- c(flowengineR_env$renamed_notified, engine_name)
