@@ -13,8 +13,9 @@ engine_split_cv(data, target_var, cv_folds, seed)
 
 \item{cv_folds}{The number of folds for cross-validation.}
 
-\item{seed}{A random seed for reproducibility. It is used only inside
-this function; the random number state of the session is not changed.}
+\item{seed}{A random seed for reproducibility, or \code{NULL} for no seed. A
+given seed is used only inside this function; the random number state of
+the session is not changed by it.}
 }
 \value{
 A list of train/test split indices per fold.
@@ -28,7 +29,7 @@ Creates stratified k-fold cross-validation indices using the specified target va
 \item \code{data}: A data frame to be split.
 \item \code{target_var}: Character string, target variable for stratified splitting.
 \item \code{cv_folds}: Number of folds for cross-validation.
-\item \code{seed}: Integer seed for reproducibility.
+\item \code{seed}: Integer seed for reproducibility, or \code{NULL} (no seed).
 }
 
 \strong{Output (returned to wrapper):}

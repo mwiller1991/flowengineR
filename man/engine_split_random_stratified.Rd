@@ -14,8 +14,9 @@ engine_split_random_stratified(data, target_var, split_ratio, seed)
 
 \item{split_ratio}{The ratio of data to use for training.}
 
-\item{seed}{A random seed for reproducibility. It is used only inside
-this function; the random number state of the session is not changed.}
+\item{seed}{A random seed for reproducibility, or \code{NULL} for no seed. A
+given seed is used only inside this function; the random number state of
+the session is not changed by it.}
 }
 \value{
 A list containing train and test data splits.
@@ -30,7 +31,7 @@ Stratification is based on a target variable to ensure balanced class representa
 \item \code{data}: A data frame to be split.
 \item \code{target_var}: Target variable used for stratification.
 \item \code{split_ratio}: Proportion of data to use for training (between 0 and 1).
-\item \code{seed}: Integer seed for reproducibility.
+\item \code{seed}: Integer seed for reproducibility, or \code{NULL} (no seed).
 }
 
 \strong{Output (returned to wrapper):}

@@ -21,7 +21,7 @@ and invokes the stratified random split engine. Returns standardized output usin
 \strong{Standardized Inputs:}
 \itemize{
 \item \code{control$data$full}: Full dataset to be split (required).
-\item \code{control$params$split$seed}: Integer seed for reproducibility.
+\item \code{control$params$split$seed}: Integer seed for reproducibility, or \code{NULL} (no seed).
 \item \code{control$params$split$target_var}: Target variable used for stratification.
 \item \code{control$params$split$params}: Optional engine-specific parameters.
 }

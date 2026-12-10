@@ -50,7 +50,7 @@ consult the included vignette file `detail_engines_split.Rmd`.
 All inputs must be accessed via the standardized control object structure. The engine receives inputs from the wrapper; the wrapper is called by the framework with a `control` object:
 
 - `control$data$full`: **data.frame**; full dataset to be split (**required**)
-- `control$params$split$seed`: **integer**; random seed for reproducibility (**required**)
+- `control$params$split$seed`: **integer** or `NULL`; random seed for reproducibility (optional; `NULL` means no seed: set it only if given, with `if (!is.null(seed)) withr::local_seed(seed)`)
 - `control$params$split$target_var`: **character**; target variable  (**required**)
 - `control$params$split$params`: **list** of engine-specific parameters (optional), here:
   - `split_ratio` (**numeric**, default = 0.7): proportion of the dataset to use for **training**; must be in (0, 1)
@@ -68,7 +68,7 @@ The wrapper must return the result using the function `initialize_output_split()
   - one element named `random`, containing a list with:
     - `train`: **data.frame** with the training subset
     - `test` : **data.frame** with the test subset
-- `seed`: integer; the random seed used
+- `seed`: integer or `NULL`; the random seed used (`NULL` if none was given)
 - `params`: list of parameters used by the engine (merged defaults + user)
 - `specific_output`: `NULL` or optional list with additional metadata (none required here)
 

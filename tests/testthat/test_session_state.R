@@ -21,7 +21,7 @@ test_that("splitter engines called directly leave the random number state unchan
   control <- complete_control_with_defaults(list(
     settings = list(log = list(log_show = FALSE)),
     data = list(full = create_dataset_bank(n = 200, seed = 1), vars = session_vars()),
-    params = list(split = controller_split(params = list(cv_folds = 3)))
+    params = list(split = controller_split(seed = 1, params = list(cv_folds = 3)))
   ))
   control$params$split$target_var <- "default"
   splitters <- list_registered_engines("split")
@@ -48,4 +48,25 @@ test_that("build_engine_with_llm_zip() writes a relative zip_path into the worki
   expect_true(file.exists(file.path(dir, "llm_eval.zip")))
   expect_setequal(utils::unzip(file.path(dir, "llm_eval.zip"), list = TRUE)$Name,
                   c("llm_prompt_eval.R", "engine_eval_mse.R", "detail_engines_evaluation.Rmd"))
+})
+
+test_that("splitter engines set no seed by default", {
+  control <- complete_control_with_defaults(list(
+    settings = list(log = list(log_show = FALSE)),
+    data = list(full = create_dataset_bank(n = 200, seed = 1), vars = session_vars()),
+    params = list(split = controller_split(params = list(cv_folds = 3)))
+  ))
+  control$params$split$target_var <- "default"
+  expect_null(control$params$split$seed)
+  splitters <- list_registered_engines("split")
+  for (engine in c("split_random", "split_random_stratified", "split_cv")) {
+    # the split uses the session's random numbers: a seed set in the session
+    # makes it reproducible
+    a <- suppressMessages(withr::with_seed(5, splitters[[engine]](control)))
+    b <- suppressMessages(withr::with_seed(5, splitters[[engine]](control)))
+    other <- suppressMessages(withr::with_seed(6, splitters[[engine]](control)))
+    expect_identical(a$splits, b$splits, info = engine)
+    expect_false(identical(a$splits, other$splits), info = engine)
+    expect_null(a$seed, info = engine)
+  }
 })

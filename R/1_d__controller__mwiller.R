@@ -80,7 +80,7 @@ controller_vars <- function(feature_vars, protected_vars, target_var, protected_
 #' - This requires the prior use of `controller_vars()` when setting up the control object.
 #'
 #' **Standardized Structure:**
-#' - `seed`: Integer seed for reproducibility.
+#' - `seed`: Integer seed for reproducibility, or `NULL` (default: no seed).
 #' - `target_var`: Name of the target variable to be predicted.
 #' - `params`: Named list of engine-specific hyperparameters (e.g., `split_ratio`, `cv_folds`).
 #'
@@ -93,7 +93,11 @@ controller_vars <- function(feature_vars, protected_vars, target_var, protected_
 #' )
 #' ```
 #'
-#' @param seed Optional integer for reproducibility. Default is `123`.
+#' @param seed Optional integer for reproducibility. The splitter engine sets
+#'   it only for the split itself; the random number state of the session is
+#'   restored afterwards. Default `NULL`: no seed is set, and the split uses the
+#'   session's random numbers (reproducible with a seed set in the session
+#'   before [run_workflow()] or with `control$settings$global_seed`).
 #' @param target_var Character. Name of the target variable (dependent variable).
 #' @param params Named list. Engine-specific configuration. Default is empty list.
 #'
@@ -103,7 +107,7 @@ controller_vars <- function(feature_vars, protected_vars, target_var, protected_
 #' @export
 #--------------------------------------------------------------------
 
-controller_split <- function(seed = 123, target_var = "default", params = list()) {
+controller_split <- function(seed = NULL, target_var = "default", params = list()) {
   list(
     seed = seed,
     target_var = target_var,

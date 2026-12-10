@@ -20,7 +20,7 @@ and invokes the random split engine. Returns standardized output using \code{ini
 \strong{Standardized Inputs:}
 \itemize{
 \item \code{control$data$full}: Full dataset to be split (required).
-\item \code{control$params$split$seed}: Integer seed for reproducibility.
+\item \code{control$params$split$seed}: Integer seed for reproducibility, or \code{NULL} (no seed).
 \item \code{control$params$split$target_var}: Target variable (not used in this engine, but required structurally).
 \item \code{control$params$split$params}: Optional engine-specific parameters.
 }

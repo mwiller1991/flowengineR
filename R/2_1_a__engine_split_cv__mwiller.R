@@ -9,7 +9,7 @@
 #' - `data`: A data frame to be split.
 #' - `target_var`: Character string, target variable for stratified splitting.
 #' - `cv_folds`: Number of folds for cross-validation.
-#' - `seed`: Integer seed for reproducibility.
+#' - `seed`: Integer seed for reproducibility, or `NULL` (no seed).
 #'
 #' **Output (returned to wrapper):**
 #' - A list of train/test split pairs.
@@ -19,15 +19,16 @@
 #' @param data A data frame to be split into folds.
 #' @param target_var The name of the target variable for stratified sampling.
 #' @param cv_folds The number of folds for cross-validation.
-#' @param seed A random seed for reproducibility. It is used only inside
-#'   this function; the random number state of the session is not changed.
+#' @param seed A random seed for reproducibility, or `NULL` for no seed. A
+#'   given seed is used only inside this function; the random number state of
+#'   the session is not changed by it.
 #'
 #' @return A list of train/test split indices per fold.
 #' @keywords internal
 engine_split_cv <- function(data, target_var, cv_folds, seed) {
-  # Use the seed only inside this function; the random number state of
-  # the session is restored on exit
-  withr::local_seed(seed)
+  # A given seed is used only inside this function; the random number state
+  # of the session is restored on exit. NULL: no seed is set.
+  if (!is.null(seed)) withr::local_seed(seed)
   
   # Create stratified folds based on target variable
   folds <- caret::createFolds(data[[target_var]], k = cv_folds, list = TRUE)
@@ -58,7 +59,7 @@ engine_split_cv <- function(data, target_var, cv_folds, seed) {
 #'
 #' **Standardized Inputs:**
 #' - `control$data$full`: Full dataset to be split (required).
-#' - `control$params$split$seed`: Integer seed for reproducibility.
+#' - `control$params$split$seed`: Integer seed for reproducibility, or `NULL` (no seed).
 #' - `control$params$split$target_var`: Target variable for stratified splitting.
 #' - `control$params$split$params`: Optional engine-specific parameters.
 #'
@@ -125,7 +126,7 @@ wrapper_split_cv <- function(control) {
     stop("wrapper_split_cv: CV fold count is 1 -> this will result in empty training data. Consider using a different splitter (e.g., stratified_random).")
   }
   
-  log_msg(sprintf("[SPLIT] Performing %d-fold cross-validation with seed %d.", params$cv_folds, split_params$seed), level = "info", control = control)
+  log_msg(sprintf("[SPLIT] Performing %d-fold cross-validation with seed %s.", params$cv_folds, split_params$seed %||% "none"), level = "info", control = control)
   
   # Call CV splitter engine
   splits <- engine_split_cv(
@@ -161,7 +162,7 @@ wrapper_split_cv <- function(control) {
 #' **Purpose:**
 #' - Defines engine-specific parameters that are optional but can be adjusted for specific use cases.
 #' - These parameters are **not covered by the base fields in the `controller_split` function**, which include:
-#'   - `seed`: Random seed to ensure reproducibility (default: 123).
+#'   - `seed`: Random seed to ensure reproducibility (default: `NULL`, no seed).
 #'   - `target_var`: Target variable used for stratification.
 #' - **Additional Parameters:**
 #'   - `cv_folds`: Number of folds to create (default: 5).

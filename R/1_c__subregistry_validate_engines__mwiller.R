@@ -63,7 +63,7 @@ validate_engine_split <- function(wrapper_function, default_params_function, eng
     data = list(full = dummy_data),
     params = list(
       split = controller_split(
-        seed = 42,
+        seed = NULL,  # the default: a splitter must work without a seed
         params = default_params_function()
       )
     ),
