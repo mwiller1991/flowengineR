@@ -44,9 +44,21 @@ test_that("global_seed also controls random steps after a seeded split", {
   seeded <- function(global_seed) {
     control <- make_seed_control(global_seed)
     control$engine_select$split <- "split_random_stratified"
+    control$params$split <- controller_split(seed = 123)
     control
   }
   a <- mse_of(seeded(1))
   expect_identical(a, mse_of(seeded(1)))
   expect_false(identical(a, mse_of(seeded(2))))
+})
+
+test_that("without global_seed, run_workflow() sets no seed", {
+  expect_null(complete_control_with_defaults(list())$settings$global_seed)
+  # the workflow uses the session's random numbers: a seed set in the
+  # session before run_workflow() makes it reproducible
+  a <- withr::with_seed(10, mse_of(make_seed_control(NULL)))
+  b <- withr::with_seed(10, mse_of(make_seed_control(NULL)))
+  other <- withr::with_seed(11, mse_of(make_seed_control(NULL)))
+  expect_identical(a, b)
+  expect_false(identical(a, other))
 })

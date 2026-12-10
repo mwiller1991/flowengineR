@@ -54,10 +54,14 @@ or directly continue with downstream processing via \code{continue_workflow()}.
 
 \strong{Random Numbers:}
 \itemize{
-\item \code{run_workflow()} first sets the seed \code{control$settings$global_seed} (default \code{1}), so that
-steps without a seed of their own are reproducible as well.
-\item Engines with their own seed, e.g. \code{controller_split(seed = ...)}, still set it themselves.
-\item The random number generator state of the R session is restored when \code{run_workflow()} returns.
+\item By default no seed is set: the workflow uses the session's random numbers like other
+R functions, so a seed set in the session before \code{run_workflow()} makes the result
+reproducible.
+\item If \code{control$settings$global_seed} is given, \code{run_workflow()} sets this seed at its start,
+so that all random steps of the workflow are reproducible, and restores the random
+number generator state of the R session when it returns.
+\item Engines with a seed of their own, e.g. \code{controller_split(seed = ...)}, set it only for
+their own step.
 }
 }
 \examples{

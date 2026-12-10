@@ -29,10 +29,14 @@
 #' - It is intended to be called by users who wish to run training, (optional) pre-/in-/post-processing, evaluation, reporting, and publishing in a single pipeline.
 #'
 #' **Random Numbers:**
-#' - `run_workflow()` first sets the seed `control$settings$global_seed` (default `1`), so that
-#'   steps without a seed of their own are reproducible as well.
-#' - Engines with their own seed, e.g. `controller_split(seed = ...)`, still set it themselves.
-#' - The random number generator state of the R session is restored when `run_workflow()` returns.
+#' - By default no seed is set: the workflow uses the session's random numbers like other
+#'   R functions, so a seed set in the session before `run_workflow()` makes the result
+#'   reproducible.
+#' - If `control$settings$global_seed` is given, `run_workflow()` sets this seed at its start,
+#'   so that all random steps of the workflow are reproducible, and restores the random
+#'   number generator state of the R session when it returns.
+#' - Engines with a seed of their own, e.g. `controller_split(seed = ...)`, set it only for
+#'   their own step.
 #'
 #' @param control A standardized list structure containing all workflow instructions and parameters. Created manually or via controller functions.
 #'
@@ -63,13 +67,13 @@ run_workflow <- function(control = list()) {
   log_msg("[MASTER] Initializing control object with defaults...", level = "info", control = control)
   control <- complete_control_with_defaults(control)
   
-  # Random numbers: settings$global_seed (default 1) makes all random steps
-  # of the workflow reproducible (e.g. train_gbm after the split); the
-  # splitters use their own seed only for the split. In both cases the
-  # caller's random number state is restored when the workflow ends.
-  if (is.null(control$settings$global_seed)) {
-    withr::local_preserve_seed()
-  } else {
+  # Random numbers: no seed is set by default, so the workflow uses the
+  # session's random numbers like other R functions. A given
+  # settings$global_seed makes all random steps of the workflow reproducible
+  # (e.g. train_gbm after the split); the caller's random number state is
+  # then restored when the workflow ends. The splitters use their own seed,
+  # if given, only for the split.
+  if (!is.null(control$settings$global_seed)) {
     withr::local_seed(control$settings$global_seed)
   }
   

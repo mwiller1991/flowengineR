@@ -135,7 +135,7 @@ log_msg <- function(msg, level = "info", control = NULL, abort = FALSE) {
 #' - Enables prototyping or quick-start testing without full manual specification.
 #'
 #' **Default Behavior:**
-#' - Sets `global_seed` to `1` if missing.
+#' - Does not set a seed: `settings$global_seed` stays `NULL` unless it is given.
 #' - Uses `flowengineR::test_data_2_base_credit_example` as fallback data if neither 
 #'   `control$data$vars` nor `control$data$full` are provided.
 #' - Initializes `data$train` and `data$test` to `NULL` if missing.
@@ -173,7 +173,6 @@ complete_control_with_defaults <- function(control) {
   if (is.null(control$settings$log)) control$settings$log <- list()
   if (is.null(control$settings$log$log_show)) control$settings$log$log_show <- TRUE
   if (is.null(control$settings$log$log_level)) control$settings$log$log_level <- "info"
-  if (is.null(control$settings$global_seed)) control$settings$global_seed <- 1
   if (is.null(control$settings$output_type)) control$settings$output_type <- "response"
 
   # Ensure data list exists

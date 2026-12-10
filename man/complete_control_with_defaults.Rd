@@ -27,7 +27,7 @@ selected by the user.
 
 \strong{Default Behavior:}
 \itemize{
-\item Sets \code{global_seed} to \code{1} if missing.
+\item Does not set a seed: \code{settings$global_seed} stays \code{NULL} unless it is given.
 \item Uses \code{flowengineR::test_data_2_base_credit_example} as fallback data if neither
 \code{control$data$vars} nor \code{control$data$full} are provided.
 \item Initializes \code{data$train} and \code{data$test} to \code{NULL} if missing.

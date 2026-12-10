@@ -52,7 +52,7 @@ settings = list(
 
 - `log_show`: Show log output during execution
 - `log_level`: Lowest level that is shown (`"debug"`, `"info"`, `"warn"`, `"error"`; `"none"` hides all messages)
-- `global_seed`: Seed set at the start of `run_workflow()` (default `1`), so that steps without a seed of their own are reproducible; the random number state of the R session is restored afterwards
+- `global_seed`: Optional seed set at the start of `run_workflow()`, so that all random steps of the workflow are reproducible; the random number state of the R session is restored afterwards. By default (`NULL`) no seed is set and the workflow uses the session's random numbers
 - `output_type`: Choose between predicted class label (`"response"`) or probability (`"prob"`) if the model supports it
 
 ---
@@ -200,7 +200,7 @@ If you define only parts of the `control` object, the helper function `complete_
 
 Here is a summary of default values that will be filled:
 
-- `settings$global_seed`: `1`
+- `settings$global_seed`: none (`NULL`), i.e. no seed is set
 - `data$full`: `flowengineR::test_data_2_base_credit_example` (unless you provide your own)
 - `data$vars`: a default `controller_vars()` call for the demo dataset
 - `engine_select$split`: `"split_random_stratified"`
