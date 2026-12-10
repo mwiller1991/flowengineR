@@ -70,3 +70,14 @@ test_that("splitter engines set no seed by default", {
     expect_null(a$seed, info = engine)
   }
 })
+
+test_that("create_dataset_bank() sets a seed only if one is given", {
+  # with a seed: reproducible, and the session's random numbers are unchanged
+  expect_true(keeps_rng_state(create_dataset_bank(n = 50, seed = 1)))
+  expect_identical(create_dataset_bank(n = 50, seed = 1), create_dataset_bank(n = 50, seed = 1))
+  # without a seed: the session's random numbers are used
+  expect_identical(withr::with_seed(3, create_dataset_bank(n = 50)),
+                   withr::with_seed(3, create_dataset_bank(n = 50)))
+  expect_false(identical(withr::with_seed(3, create_dataset_bank(n = 50)),
+                         withr::with_seed(4, create_dataset_bank(n = 50))))
+})

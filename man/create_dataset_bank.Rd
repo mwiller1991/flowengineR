@@ -4,14 +4,15 @@
 \alias{create_dataset_bank}
 \title{Create a realistic synthetic banking dataset}
 \usage{
-create_dataset_bank(n = 10000, seed = 123, onehot = TRUE, pos_rate = 0.05)
+create_dataset_bank(n = 10000, seed = NULL, onehot = TRUE, pos_rate = 0.05)
 }
 \arguments{
 \item{n}{Integer. Number of customers (rows).}
 
-\item{seed}{Integer. RNG seed for reproducibility. It is used only inside
-this function; the random number generator state of the session is
-restored afterwards.}
+\item{seed}{Integer or \code{NULL}. RNG seed for reproducibility. A given seed is
+used only inside this function; the random number generator state of the
+session is restored afterwards. Default \code{NULL}: no seed is set, and the
+data are drawn from the session's random numbers.}
 
 \item{onehot}{Logical. If TRUE, returns one-hot encoded data via caret::dummyVars().}
 

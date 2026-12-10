@@ -7,18 +7,20 @@
 #' loan-to-income, credit_score, employment/housing stability, marital_status, etc.
 #'
 #' @param n Integer. Number of customers (rows).
-#' @param seed Integer. RNG seed for reproducibility. It is used only inside
-#'   this function; the random number generator state of the session is
-#'   restored afterwards.
+#' @param seed Integer or `NULL`. RNG seed for reproducibility. A given seed is
+#'   used only inside this function; the random number generator state of the
+#'   session is restored afterwards. Default `NULL`: no seed is set, and the
+#'   data are drawn from the session's random numbers.
 #' @param onehot Logical. If TRUE, returns one-hot encoded data via caret::dummyVars().
 #' @param pos_rate Numeric in (0,1). Target base default rate (approximate).
 #' @return data.frame with features, derived variables, and binary target `default` (0/1).
 #' @examples d <- create_dataset_bank(n = 2000, seed = 1)
 #' @importFrom stats rnorm rbinom runif plogis
 #' @export
-create_dataset_bank <- function(n = 10000, seed = 123, onehot = TRUE, pos_rate = 0.05){ 
-  # Use the seed only inside this function and restore the session's RNG state on exit
-  withr::local_seed(seed)
+create_dataset_bank <- function(n = 10000, seed = NULL, onehot = TRUE, pos_rate = 0.05){ 
+  # A given seed is used only inside this function; the session's RNG state is
+  # restored on exit. NULL: no seed is set.
+  if (!is.null(seed)) withr::local_seed(seed)
   
   # --- Categorical drivers (base distributions) ---
   profession <- sample(c("Employee", "Selfemployed", "Unemployed"), n, TRUE,
