@@ -18,10 +18,10 @@ control$params$execution <- controller_execution(
     custom_stability_function = NULL,     # Optional override for built-in checks
     seed_base = 2000,                     # Base seed, ensures reproducibility
     n_splits_per_iteration = 3,           # Number of jobs launched per iteration
-    registry_folder = "~/bt_SLURM/registry",   # Must be writeable on submit node
-    slurm_template = "~/bt_SLURM/default.tmpl",# SLURM job template
+    registry_folder = "/path/to/shared/bt_registry_slurm", # Must be writeable on submit node
+    slurm_template = "/path/to/slurm.tmpl",  # SLURM job template
     seed = 123,                           # Registry initialization seed
-    required_packages = c("caret", "dplyr"),   # Load on each worker
+    required_packages = c("caret"),     # Load on each worker
     resources = list(                     # SLURM job configuration
       ncpus = 2,
       memory = 4096,

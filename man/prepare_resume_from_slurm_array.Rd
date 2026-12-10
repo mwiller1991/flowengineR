@@ -5,18 +5,20 @@
 \title{Helper: Prepare Resume Object from SLURM Array Execution}
 \usage{
 prepare_resume_from_slurm_array(
-  control_path = "slurm_inputs/control_base.rds",
-  split_output_path = "slurm_inputs/split_output.rds",
-  result_dir = "slurm_outputs",
+  control_path,
+  split_output_path,
+  result_dir,
   metadata = list(engine = "SLURM_ARRAY", timestamp = Sys.time())
 )
 }
 \arguments{
-\item{control_path}{Path to the serialized control object (\code{.rds}). Default: \code{"slurm_inputs/control_base.rds"}.}
+\item{control_path}{Path to the serialized control object (\code{control_base.rds}
+in the \code{output_folder} of the \code{execution_basic_slurm_array} engine).}
 
-\item{split_output_path}{Path to the serialized split output (\code{.rds}). Default: \code{"slurm_inputs/split_output.rds"}.}
+\item{split_output_path}{Path to the serialized split output
+(\code{split_output.rds} in the same folder).}
 
-\item{result_dir}{Directory containing the result files \verb{result_split_<id>.rds}. Default: \code{"slurm_outputs"}.}
+\item{result_dir}{Directory containing the result files \verb{result_split_<id>.rds}.}
 
 \item{metadata}{Optional named list of metadata to include in the resume object (e.g., \code{engine}, \code{timestamp}).}
 }
@@ -49,11 +51,55 @@ and reside in the defined result directory.
 \strong{Usage Example:}
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{resume_object <- prepare_resume_from_slurm_array(
-  control_path = "slurm_inputs/control_base.rds",
-  split_output_path = "slurm_inputs/split_output.rds",
-  result_dir = "slurm_outputs/"
+  control_path = "/path/to/shared/slurm_inputs/control_base.rds",
+  split_output_path = "/path/to/shared/slurm_inputs/split_output.rds",
+  result_dir = "/path/to/shared/slurm_outputs"
 )
 
 result <- resume_workflow(resume_object)
 }\if{html}{\out{</div>}}
+}
+\examples{
+data <- create_dataset_bank(n = 500, seed = 1)
+vars <- controller_vars(
+  feature_vars = c("income", "loan_amount", "credit_score"),
+  protected_vars = "gender.Female",
+  target_var = "default",
+  protected_vars_binary = "gender.Female"
+)
+control <- list(
+  settings = list(log = list(log_show = FALSE)),
+  data = list(full = data, vars = vars)
+)
+dir <- file.path(tempdir(), "slurm_array_example")
+control$engine_select <- list(execution = "execution_basic_slurm_array")
+control$params <- list(execution = controller_execution(
+  params = list(output_folder = file.path(dir, "inputs"))
+))
+
+# 1. Write the input files and stop before execution
+prepared <- run_workflow(control)
+prepared$execution_output$continue_workflow
+list.files(file.path(dir, "inputs"))
+
+# 2. Usually one SLURM array task per split; here a simple loop
+ctrl <- readRDS(file.path(dir, "inputs", "control_base.rds"))
+splits <- readRDS(file.path(dir, "inputs", "split_output.rds"))$splits
+dir.create(file.path(dir, "outputs"), showWarnings = FALSE)
+for (id in names(splits)) {
+  ctrl$data$train <- splits[[id]]$train
+  ctrl$data$test <- splits[[id]]$test
+  saveRDS(run_workflow_singlesplitloop(ctrl),
+          file.path(dir, "outputs", paste0("result_split_", id, ".rds")))
+}
+
+# 3. Collect the results and finish the workflow
+resume_object <- prepare_resume_from_slurm_array(
+  control_path = file.path(dir, "inputs", "control_base.rds"),
+  split_output_path = file.path(dir, "inputs", "split_output.rds"),
+  result_dir = file.path(dir, "outputs")
+)
+final <- resume_workflow(resume_object)
+names(final$aggregated_results)
+unlink(dir, recursive = TRUE)
 }

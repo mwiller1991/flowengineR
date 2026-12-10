@@ -30,9 +30,9 @@ Registers jobs and submits them to a SLURM cluster using a job template.
 
 \strong{Engine-Specific Parameters (\code{control$params$execution$params}):}
 \itemize{
-\item \code{registry_folder} \emph{(character)}: Where to store the batchtools registry (default: \code{"~/flowengineR/tests/BATCHTOOLS/bt_SLURM_basic/bt_registry_SLURM"}).
-\item \code{slurm_template} \emph{(character)}: Path to SLURM job template (must exist).
-\item \code{seed} \emph{(integer)}: RNG seed (default: 123).
+\item \code{registry_folder} \emph{(character)}: Where to store the batchtools registry (required, no default; must be on a file system shared with the cluster nodes).
+\item \code{slurm_template} \emph{(character)}: Path to SLURM job template (required, no default).
+\item \code{seed} \emph{(integer)}: Seed for the registry (default: \code{NULL}, batchtools draws one from the session's random numbers).
 \item \code{required_packages} \emph{(character vector)}: R packages to load in job.
 \item \code{resources} \emph{(list)}: Resource specs passed to \code{submitJobs()} (e.g., \code{ncpus}, \code{memory}, \code{walltime}).
 }
@@ -46,8 +46,8 @@ Registers jobs and submits them to a SLURM cluster using a job template.
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{control$engine_select$execution <- "execution_basic_batchtools_slurm"
 control$params$execution <- controller_execution(params = list(
-  registry_folder = "my_bt_slurm",
-  slurm_template = "~/templates/my_slurm.tmpl",
+  registry_folder = "/path/to/shared/bt_registry_slurm",
+  slurm_template = "/path/to/slurm.tmpl",
   seed = 111,
   required_packages = c("flowengineR"),
   resources = list(ncpus = 2, memory = 4096, walltime = 7200)

@@ -8,7 +8,7 @@
 #' **Inputs (passed to engine via wrapper):**
 #' - `data`: A data frame to be split.
 #' - `split_ratio`: Proportion of data to use for training (between 0 and 1).
-#' - `seed`: Integer seed for reproducibility.
+#' - `seed`: Integer seed for reproducibility, or `NULL` (no seed).
 #'
 #' **Output (returned to wrapper):**
 #' - A list with elements `train` and `test`, each containing a subset of the data.
@@ -17,13 +17,16 @@
 #'
 #' @param data A data frame to be split.
 #' @param split_ratio The ratio of data to use for training.
-#' @param seed A random seed for reproducibility.
+#' @param seed A random seed for reproducibility, or `NULL` for no seed. A
+#'   given seed is used only inside this function; the random number state of
+#'   the session is not changed by it.
 #'
 #' @return A list containing train and test data splits.
 #' @keywords internal
 engine_split_random <- function(data, split_ratio, seed) {
-  # Set seed to ensure reproducible random sampling
-  set.seed(seed)
+  # A given seed is used only inside this function; the random number state
+  # of the session is restored on exit. NULL: no seed is set.
+  if (!is.null(seed)) withr::local_seed(seed)
   
   # Sample training indices randomly (without stratification)
   train_indices <- sample(1:nrow(data), size = split_ratio * nrow(data))
@@ -48,7 +51,7 @@ engine_split_random <- function(data, split_ratio, seed) {
 #'
 #' **Standardized Inputs:**
 #' - `control$data$full`: Full dataset to be split (required).
-#' - `control$params$split$seed`: Integer seed for reproducibility.
+#' - `control$params$split$seed`: Integer seed for reproducibility, or `NULL` (no seed).
 #' - `control$params$split$target_var`: Target variable (not used in this engine, but required structurally).
 #' - `control$params$split$params`: Optional engine-specific parameters.
 #'
@@ -76,7 +79,7 @@ engine_split_random <- function(data, split_ratio, seed) {
 #' ```
 #'
 #' **Template Reference:**
-#' See full template in `inst/templates/1_c_template_control_split_random.R`
+#' See full template in `inst/templates_control/1_c_template_split_random.R`
 #'
 #' **Standardized Output (returned to framework):**
 #' A list structured via `initialize_output_split()` with:
@@ -91,7 +94,7 @@ engine_split_random <- function(data, split_ratio, seed) {
 #'   [default_params_split_random()],  
 #'   [initialize_output_split()],  
 #'   [controller_split()],  
-#'   Template: `inst/templates/1_c_template_control_split_random.R`  
+#'   Template: `inst/templates_control/1_c_template_split_random.R`  
 #'   Helper: [show_template()]
 #'
 #' @param control A standardized control object (see `controller_split()`).
@@ -109,8 +112,8 @@ wrapper_split_random <- function(control) {
   params <- merge_with_defaults(split_params$params, default_params_split_random())
   
   log_msg(sprintf(
-    "[SPLIT] Performing random split with training ratio %.2f and seed %d.",
-    params$split_ratio, split_params$seed
+    "[SPLIT] Performing random split with training ratio %.2f and seed %s.",
+    params$split_ratio, split_params$seed %||% "none"
   ), level = "info", control = control)
   
   # Call the random split engine
@@ -143,7 +146,7 @@ wrapper_split_random <- function(control) {
 #' **Purpose:**
 #' - Defines engine-specific parameters that are optional but can be adjusted for specific use cases.
 #' - These parameters are **not covered by the base fields in the `controller_split` function**, which include:
-#'   - `seed`: Random seed to ensure reproducibility (default: 123).
+#'   - `seed`: Random seed to ensure reproducibility (default: `NULL`, no seed).
 #'   - `data`: A data frame containing the input dataset.
 #' - **Additional Parameters:**
 #'   - `split_ratio`: Proportion of data to be used for training (default: 0.7).

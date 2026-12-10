@@ -29,8 +29,8 @@ and collects results into a standardized format.
 
 \strong{Engine-Specific Parameters (\code{control$params$execution$params}):}
 \itemize{
-\item \code{registry_folder} \emph{(character, default = \code{"~/flowengineR/tests/BATCHTOOLS/bt_registry_basic"})}: Folder for the batchtools registry.
-\item \code{seed} \emph{(integer, default = 123)}: Seed for the registry.
+\item \code{registry_folder} \emph{(character)}: Folder for the batchtools registry. Default: subfolder \code{bt_registry_basic} of the option \code{flowengineR.output_folder}, or of \code{\link[=tempdir]{tempdir()}} if the option is not set.
+\item \code{seed} \emph{(integer or \code{NULL}, default = \code{NULL})}: Seed for the registry; with \code{NULL}, batchtools draws one from the session's random numbers.
 \item \code{required_packages} \emph{(character vector)}: Packages to be loaded inside each job.
 \item \code{resources} \emph{(list)}: Batchtools resource constraints per job:
 \itemize{
@@ -51,7 +51,7 @@ and collects results into a standardized format.
 \if{html}{\out{<div class="sourceCode">}}\preformatted{control$engine_select$execution <- "execution_basic_batchtools_local"
 control$params$execution <- controller_execution(
   params = list(
-    registry_folder = "~/flowengineR/tests/BATCHTOOLS/bt_registry_basic",
+    registry_folder = file.path(tempdir(), "bt_registry_basic"),
     seed = 42,
     resources = list(ncpus = 2, memory = 4096, walltime = 600)
   )

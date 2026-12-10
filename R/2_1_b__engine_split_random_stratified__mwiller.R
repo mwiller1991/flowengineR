@@ -10,7 +10,7 @@
 #' - `data`: A data frame to be split.
 #' - `target_var`: Target variable used for stratification.
 #' - `split_ratio`: Proportion of data to use for training (between 0 and 1).
-#' - `seed`: Integer seed for reproducibility.
+#' - `seed`: Integer seed for reproducibility, or `NULL` (no seed).
 #'
 #' **Output (returned to wrapper):**
 #' - A list with elements `train` and `test`, each containing a subset of the data.
@@ -20,13 +20,16 @@
 #' @param data A data frame to be split.
 #' @param target_var A character string specifying the column for stratification.
 #' @param split_ratio The ratio of data to use for training.
-#' @param seed A random seed for reproducibility.
+#' @param seed A random seed for reproducibility, or `NULL` for no seed. A
+#'   given seed is used only inside this function; the random number state of
+#'   the session is not changed by it.
 #'
 #' @return A list containing train and test data splits.
 #' @keywords internal
 engine_split_random_stratified <- function(data, target_var, split_ratio, seed) {
-  # Set seed for reproducibility
-  set.seed(seed)
+  # A given seed is used only inside this function; the random number state
+  # of the session is restored on exit. NULL: no seed is set.
+  if (!is.null(seed)) withr::local_seed(seed)
   
   # Generate stratified training indices
   idx <- caret::createDataPartition(data[[target_var]], p = split_ratio, list = FALSE)
@@ -51,7 +54,7 @@ engine_split_random_stratified <- function(data, target_var, split_ratio, seed) 
 #'
 #' **Standardized Inputs:**
 #' - `control$data$full`: Full dataset to be split (required).
-#' - `control$params$split$seed`: Integer seed for reproducibility.
+#' - `control$params$split$seed`: Integer seed for reproducibility, or `NULL` (no seed).
 #' - `control$params$split$target_var`: Target variable used for stratification.
 #' - `control$params$split$params`: Optional engine-specific parameters.
 #'
@@ -79,7 +82,7 @@ engine_split_random_stratified <- function(data, target_var, split_ratio, seed) 
 #' ```
 #'
 #' **Template Reference:**
-#' See full template in `inst/templates_control/1_b_template_control_split_random_stratified.R`
+#' See full template in `inst/templates_control/1_b_template_split_random_stratified.R`
 #'
 #' **Standardized Output (returned to framework):**
 #' A list structured via `initialize_output_split()` with:
@@ -94,7 +97,7 @@ engine_split_random_stratified <- function(data, target_var, split_ratio, seed) 
 #'   [default_params_split_random_stratified()],  
 #'   [initialize_output_split()],  
 #'   [controller_split()],  
-#'   Template: `inst/templates_control/1_b_template_control_split_random_stratified.R`  
+#'   Template: `inst/templates_control/1_b_template_split_random_stratified.R`  
 #'   Helper: [show_template()]
 #'
 #' @param control A standardized control object (see `controller_split()`).
@@ -115,8 +118,8 @@ wrapper_split_random_stratified <- function(control) {
   params <- merge_with_defaults(split_params$params, default_params_split_random_stratified())
   
   log_msg(sprintf(
-    "[SPLIT] Performing stratified random split with training ratio %.2f and seed %d.",
-    params$split_ratio, split_params$seed
+    "[SPLIT] Performing stratified random split with training ratio %.2f and seed %s.",
+    params$split_ratio, split_params$seed %||% "none"
   ), level = "info", control = control)
   
   # Call the stratified random split engine

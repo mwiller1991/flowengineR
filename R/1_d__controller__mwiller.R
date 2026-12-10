@@ -37,6 +37,14 @@
 #' @param protected_vars_binary Character vector. Protected variables prepared for fairness evaluation (e.g., binary dummies).
 #'
 #' @return Named list. To be stored in \code{control$data$vars} and passed to all engines that require variable references. Compatible with all \code{flowengineR} modules.
+#' @examples
+#' vars <- controller_vars(
+#'   feature_vars = c("income", "loan_amount", "credit_score"),
+#'   protected_vars = "gender.Female",
+#'   target_var = "default",
+#'   protected_vars_binary = "gender.Female"
+#' )
+#' str(vars)
 #' @export
 #--------------------------------------------------------------------
 controller_vars <- function(feature_vars, protected_vars, target_var, protected_vars_binary) {
@@ -72,7 +80,7 @@ controller_vars <- function(feature_vars, protected_vars, target_var, protected_
 #' - This requires the prior use of `controller_vars()` when setting up the control object.
 #'
 #' **Standardized Structure:**
-#' - `seed`: Integer seed for reproducibility.
+#' - `seed`: Integer seed for reproducibility, or `NULL` (default: no seed).
 #' - `target_var`: Name of the target variable to be predicted.
 #' - `params`: Named list of engine-specific hyperparameters (e.g., `split_ratio`, `cv_folds`).
 #'
@@ -85,15 +93,21 @@ controller_vars <- function(feature_vars, protected_vars, target_var, protected_
 #' )
 #' ```
 #'
-#' @param seed Optional integer for reproducibility. Default is `123`.
+#' @param seed Optional integer for reproducibility. The splitter engine sets
+#'   it only for the split itself; the random number state of the session is
+#'   restored afterwards. Default `NULL`: no seed is set, and the split uses the
+#'   session's random numbers (reproducible with a seed set in the session
+#'   before [run_workflow()] or with `control$settings$global_seed`).
 #' @param target_var Character. Name of the target variable (dependent variable).
 #' @param params Named list. Engine-specific configuration. Default is empty list.
 #'
 #' @return Named list. To be stored in \code{control$params$split} and passed to the splitter engine. Compatible with all \code{flowengineR} modules.
+#' @examples
+#' controller_split(seed = 42, params = list(split_ratio = 0.7))
 #' @export
 #--------------------------------------------------------------------
 
-controller_split <- function(seed = 123, target_var = "default", params = list()) {
+controller_split <- function(seed = NULL, target_var = "default", params = list()) {
   list(
     seed = seed,
     target_var = target_var,
@@ -122,15 +136,15 @@ controller_split <- function(seed = 123, target_var = "default", params = list()
 #' - Supports customization for parallelization, stability checks, and output persistence.
 #'
 #' **Standardized Structure:**
-#' - `params`: A named list of engine-specific parameters (e.g., `ncpus`, `output_folder`, `max_splits`).
+#' - `params`: A named list of engine-specific parameters (e.g., `ncpus`, `registry_folder`, `max_splits`).
 #'
 #' **Usage Example:**
 #' ```r
 #' control$params$execution <- controller_execution(
 #'   params = list(
-#'     output_folder = "results/batch/",
+#'     registry_folder = file.path(tempdir(), "bt_registry"),
 #'     max_splits = 30,
-#'     ncpus = 4
+#'     ncpus = 2
 #'   )
 #' )
 #' ```
@@ -138,6 +152,12 @@ controller_split <- function(seed = 123, target_var = "default", params = list()
 #' @param params Named list. Engine-specific configuration. Default is empty list.
 #'
 #' @return Named list. To be stored in \code{control$params$execution} and passed to the execution engine. Compatible with all \code{flowengineR} modules.
+#' @examples
+#' # Sequential execution needs no parameters
+#' controller_execution()
+#'
+#' # Parameters for the batchtools multicore engine
+#' controller_execution(params = list(ncpus = 2))
 #' @export
 controller_execution <- function(params = list()) {
   list(
@@ -181,6 +201,8 @@ controller_execution <- function(params = list()) {
 #' @param params Named list. Engine-specific configuration. Default is empty list.
 #'
 #' @return Named list. To be stored in \code{control$params$preprocessing} and passed to a preprocessing engine.
+#' @examples
+#' controller_preprocessing(params = list(method = "oversampling"))
 #' @export
 controller_preprocessing <- function(params = list()) {
   list(
@@ -209,6 +231,7 @@ controller_preprocessing <- function(params = list()) {
 #'
 #' **Standardized Structure:**
 #' - `formula`: A formula describing the model structure (e.g., `y ~ x1 + x2`).
+#'   If `NULL`, the formula is built when the workflow starts (see `formula`).
 #' - `norm_data`: Logical. Whether the input data should be normalized before training.
 #' - `params`: A named list of hyperparameters passed to the training engine.
 #'
@@ -222,12 +245,20 @@ controller_preprocessing <- function(params = list()) {
 #' ```
 #'
 #' @param formula A model formula used to define the structure of the predictive model.
+#'   If `NULL` (default), `run_workflow()` builds `target ~ features + protected
+#'   attributes` from `control$data$vars` when the workflow starts, so the
+#'   variables need not exist when the control object is created.
 #' @param norm_data Logical. Whether to normalize the input data (default: `TRUE`).
 #' @param params Named list. Engine-specific configuration. Default is empty list.
 #'
 #' @return Named list. To be stored in \code{control$params$train} and passed to the training engine. Compatible with all \code{flowengineR} modules.
+#' @examples
+#' controller_training(
+#'   formula = default ~ income + loan_amount + credit_score,
+#'   norm_data = TRUE
+#' )
 #' @export
-controller_training <- function(formula = as.formula(paste(vars$target_var, "~", paste(vars$feature_vars, collapse = "+"), "+", paste(vars$protected_vars, collapse = "+"))),
+controller_training <- function(formula = NULL,
                                 norm_data = TRUE,
                                 params = list()) {
   list(
@@ -277,6 +308,11 @@ controller_training <- function(formula = as.formula(paste(vars$target_var, "~",
 #' @param params Named list. Engine-specific configuration. Default is empty list.
 #'
 #' @return Named list. To be stored in \code{control$params$inprocessing} and passed to an in-processing engine.
+#' @examples
+#' controller_inprocessing(
+#'   norm_data = TRUE,
+#'   params = list(learning_rate = 0.01, num_epochs = 10)
+#' )
 #' @export
 controller_inprocessing <- function(norm_data = TRUE, params = list()) {
   list(
@@ -333,6 +369,9 @@ controller_inprocessing <- function(norm_data = TRUE, params = list()) {
 #' @param params Named list. Engine-specific configuration. Default is empty list.
 #'
 #' @return Named list. To be stored in \code{control$params$postprocessing} and passed to the post-processing engine.
+#' @examples
+#' # The generalized residual engine needs no extra parameters
+#' controller_postprocessing()
 #' @export
 controller_postprocessing <- function(params = list()) {
   list(
@@ -385,6 +424,10 @@ controller_postprocessing <- function(params = list()) {
 #' @param params Named list. Engine-specific configuration. Default is empty list. Each name corresponds to an evaluation engine; each value is a list of engine-specific parameters.
 #'
 #' @return Named list. To be stored in \code{control$params$evaluation} and passed to the evaluation engine(s). Compatible with all \code{flowengineR} modules.
+#' @examples
+#' controller_evaluation(
+#'   params = list(eval_mse = list(), eval_statisticalparity = list())
+#' )
 #' @export
 controller_evaluation <- function(params = list()) {
   list(
@@ -435,6 +478,13 @@ controller_evaluation <- function(params = list()) {
 #' @param params Named list. Engine-specific configuration. Default is empty list. Each name corresponds to a reportelement alias, and each value is a list of engine-specific parameters.
 #'
 #' @return Named list. To be stored in \code{control$params$reportelement} and passed to the reportelement engine(s). Compatible with all \code{flowengineR} modules.
+#' @examples
+#' controller_reportelement(
+#'   params = list(
+#'     gender_box = list(group_var = "gender.Female", source = "train"),
+#'     metrics_table = list(metrics = c("mse", "statisticalparity"))
+#'   )
+#' )
 #' @export
 controller_reportelement <- function(params = list()) {
   list(
@@ -468,17 +518,15 @@ controller_reportelement <- function(params = list()) {
 #'
 #' **Usage Example:**
 #' ```r
-#' # Alias definitions (e.g. assigned engines)
+#' # Alias definition (assigned report engine)
 #' control$engine_select$report <- list(
-#'   alias1 = "report_markdown",
-#'   alias2 = "report_json_summary"
+#'   modelsummary = "report_modelsummary"
 #' )
 #'
-#' # Corresponding alias-specific parameter setup
+#' # Corresponding alias-specific parameter setup (section name = reportelement alias)
 #' control$params$report <- controller_report(
 #'   params = list(
-#'     alias1 = list(title = "Model Summary", author = "Max"),
-#'     alias2 = list(indent = 2)
+#'     modelsummary = list(mse_text = "mse_text", metrics_table = "split_table")
 #'   )
 #' )
 #' ```
@@ -486,6 +534,12 @@ controller_reportelement <- function(params = list()) {
 #' @param params Named list. Engine-specific configuration. Default is empty list. Each name corresponds to a report alias, and each value is a list of engine-specific parameters.
 #'
 #' @return Named list. To be stored in \code{control$params$report} and passed to the report engine(s). Compatible with all \code{flowengineR} modules.
+#' @examples
+#' controller_report(
+#'   params = list(
+#'     modelsummary = list(gender_box = "gender_box", metrics_table = "metrics_table")
+#'   )
+#' )
 #' @export
 controller_report <- function(params = list()) {
   list(
@@ -502,7 +556,7 @@ controller_report <- function(params = list()) {
 #' Controller: Publish Input Specification
 #'
 #' Generates a standardized input structure for publishing engines in the flowengineR
-#' workflow. This includes both a global output folder and per-alias settings for how 
+#' workflow. This includes a common output folder and per-alias settings for how 
 #' specific content (e.g., reports or reportelements) should be exported.
 #'
 #' Designed to support flexible export of results, including batch publishing of various
@@ -520,26 +574,39 @@ controller_report <- function(params = list()) {
 #' ```r
 #' # Alias definitions (mapped to export engines)
 #' control$engine_select$publish <- list(
-#'   html_summary = "publish_html",
-#'   full_json = "publish_json"
+#'   summary_pdf = "publish_pdf_basis",
+#'   metrics_excel = "publish_excel_basis"
 #' )
 #'
 #' # Corresponding publishing configuration
 #' control$params$publish <- controller_publish(
-#'   output_folder = "results/exports/",
+#'   output_folder = tempdir(),
 #'   params = list(
-#'     html_summary = list(obj_type = "report", obj_name = "alias1"),
-#'     full_json = list(obj_type = "reportelement", obj_name = "alias2")
+#'     summary_pdf = list(obj_type = "report", obj_name = "modelsummary"),
+#'     metrics_excel = list(obj_type = "reportelement", obj_name = "split_table")
 #'   )
 #' )
 #' ```
 #'
-#' @param output_folder Character string. Global directory path to store all exports.
+#' @param output_folder Character string. Directory in which all exports are stored;
+#'   the workflow creates it if it does not exist. Defaults to the option
+#'   `flowengineR.output_folder` or, if it is not set, to the session's temporary
+#'   directory ([tempdir()]), which is deleted when the R session ends. To keep the
+#'   exported files, set a permanent folder here, or for the whole session with
+#'   `options(flowengineR.output_folder = "/path/to/results")` (see the section
+#'   *Package options* in [flowengineR-package]).
 #' @param params Named list. Engine-specific configuration. Default is empty list. Each name should match a `control$engine_select$publish` alias, and contain a list of export parameters (`obj_type`, `obj_name`, etc.).
 #'
 #' @return Named list. To be stored in \code{control$params$publish} and passed to the publishing engine(s). Compatible with all \code{flowengineR} modules.
+#' @examples
+#' controller_publish(
+#'   output_folder = tempdir(),
+#'   params = list(
+#'     metrics_excel = list(obj_type = "reportelement", obj_name = "metrics_table")
+#'   )
+#' )
 #' @export
-controller_publish <- function(output_folder = "~/publish_exports", 
+controller_publish <- function(output_folder = getOption("flowengineR.output_folder", tempdir()),
                                params = list()) {
   list(
     output_folder = output_folder,
@@ -571,7 +638,7 @@ controller_publish <- function(output_folder = "~/publish_exports",
 #'
 #' **Usage Example:**
 #' ```r
-#' workflow_results <- readRDS("path/to/slurm_results.rds")
+#' workflow_results <- readRDS("/path/to/shared/workflow_results.rds")
 #' resume_object <- controller_resume_execution(
 #'   control = control,
 #'   split_output = split_output,
@@ -588,6 +655,28 @@ controller_publish <- function(output_folder = "~/publish_exports",
 #' @param metadata Optional. A named list of metadata to be stored in `specific_output` of the execution engine (e.g., runtime info, job ID).
 #'
 #' @return Named list. To be passed to \code{resume_workflow()} as input after external execution. Compatible with all \code{flowengineR} modules.
+#' @examples
+#' data <- create_dataset_bank(n = 500, seed = 1)
+#' vars <- controller_vars(
+#'   feature_vars = c("income", "loan_amount", "credit_score"),
+#'   protected_vars = "gender.Female",
+#'   target_var = "default",
+#'   protected_vars_binary = "gender.Female"
+#' )
+#' control <- list(
+#'   settings = list(log = list(log_show = FALSE)),
+#'   data = list(full = data, vars = vars)
+#' )
+#' result <- run_workflow(control)
+#'
+#' # Build a resume object from results that were computed elsewhere
+#' resume_object <- controller_resume_execution(
+#'   control = control,
+#'   split_output = result$split_output,
+#'   workflow_results = result$execution_output$workflow_results,
+#'   metadata = list(source = "example")
+#' )
+#' names(resume_object)
 #' @export
 controller_resume_execution <- function(control, split_output, workflow_results, metadata = NULL) {
   list(

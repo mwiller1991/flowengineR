@@ -21,7 +21,7 @@ and invokes the stratified random split engine. Returns standardized output usin
 \strong{Standardized Inputs:}
 \itemize{
 \item \code{control$data$full}: Full dataset to be split (required).
-\item \code{control$params$split$seed}: Integer seed for reproducibility.
+\item \code{control$params$split$seed}: Integer seed for reproducibility, or \code{NULL} (no seed).
 \item \code{control$params$split$target_var}: Target variable used for stratification.
 \item \code{control$params$split$params}: Optional engine-specific parameters.
 }
@@ -56,7 +56,7 @@ control$params$split <- controller_split(
 }\if{html}{\out{</div>}}
 
 \strong{Template Reference:}
-See full template in \verb{inst/templates_control/1_b_template_control_split_random_stratified.R}
+See full template in \verb{inst/templates_control/1_b_template_split_random_stratified.R}
 
 \strong{Standardized Output (returned to framework):}
 A list structured via \code{initialize_output_split()} with:
@@ -73,7 +73,7 @@ A list structured via \code{initialize_output_split()} with:
 \code{\link[=default_params_split_random_stratified]{default_params_split_random_stratified()}},
 \code{\link[=initialize_output_split]{initialize_output_split()}},
 \code{\link[=controller_split]{controller_split()}},
-Template: \verb{inst/templates_control/1_b_template_control_split_random_stratified.R}
+Template: \verb{inst/templates_control/1_b_template_split_random_stratified.R}
 Helper: \code{\link[=show_template]{show_template()}}
 }
 \keyword{internal}

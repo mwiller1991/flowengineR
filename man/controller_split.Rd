@@ -4,10 +4,14 @@
 \alias{controller_split}
 \title{Controller: Split Input Specification}
 \usage{
-controller_split(seed = 123, target_var = "default", params = list())
+controller_split(seed = NULL, target_var = "default", params = list())
 }
 \arguments{
-\item{seed}{Optional integer for reproducibility. Default is \code{123}.}
+\item{seed}{Optional integer for reproducibility. The splitter engine sets
+it only for the split itself; the random number state of the session is
+restored afterwards. Default \code{NULL}: no seed is set, and the split uses the
+session's random numbers (reproducible with a seed set in the session
+before \code{\link[=run_workflow]{run_workflow()}} or with \code{control$settings$global_seed}).}
 
 \item{target_var}{Character. Name of the target variable (dependent variable).}
 
@@ -40,7 +44,7 @@ Designed for use in the \code{control} object. This controller separates general
 
 \strong{Standardized Structure:}
 \itemize{
-\item \code{seed}: Integer seed for reproducibility.
+\item \code{seed}: Integer seed for reproducibility, or \code{NULL} (default: no seed).
 \item \code{target_var}: Name of the target variable to be predicted.
 \item \code{params}: Named list of engine-specific hyperparameters (e.g., \code{split_ratio}, \code{cv_folds}).
 }
@@ -53,4 +57,7 @@ Designed for use in the \code{control} object. This controller separates general
   params = list(split_ratio = 0.7)
 )
 }\if{html}{\out{</div>}}
+}
+\examples{
+controller_split(seed = 42, params = list(split_ratio = 0.7))
 }

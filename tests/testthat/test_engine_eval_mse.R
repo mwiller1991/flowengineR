@@ -1,6 +1,6 @@
 test_that("wrapper_eval_mse returns correct MSE in standardized format", {
   # Dummy predictions and actuals
-  set.seed(42)
+  withr::local_seed(42)
   actuals <- rnorm(100, mean = 1)
   predictions <- actuals + rnorm(100, mean = 0.1, sd = 0.5)
   

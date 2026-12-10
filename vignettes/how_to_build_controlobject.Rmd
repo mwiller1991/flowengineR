@@ -26,7 +26,7 @@ The `control` object is the central configuration element in the `flowengineR` f
 
 A complete `control` object is a named list with the following top-level components:
 
-- `settings`: global options and logging
+- `settings`: general options and logging
 - `data`: dataset and variable configuration
 - `engine_select`: engine types used in the workflow
 - `params`: engine-specific configurations passed to controller functions
@@ -37,7 +37,7 @@ Each section is optional and can be partially filled. Defaults are inserted auto
 
 ## 📦 1. `settings`
 
-Defines global behavior of the workflow, such as logging or output type.
+Defines workflow-wide behavior, such as logging or output type.
 
 ```r
 settings = list(
@@ -51,14 +51,15 @@ settings = list(
 ```
 
 - `log_show`: Show log output during execution
-- `log_level`: Level of verbosity (`"info"`, `"warn"`, `"error"`)
+- `log_level`: Lowest level that is shown (`"debug"`, `"info"`, `"warn"`, `"error"`; `"none"` hides all messages)
+- `global_seed`: Optional seed set at the start of `run_workflow()`, so that all random steps of the workflow are reproducible; the random number state of the R session is restored afterwards. By default (`NULL`) no seed is set and the workflow uses the session's random numbers
 - `output_type`: Choose between predicted class label (`"response"`) or probability (`"prob"`) if the model supports it
 
 ---
 
 ## 🧮 2. `data`
 
-Contains dataset paths and a variable definition created via [`controller_vars()`](reference/controller_vars.html).
+Contains dataset paths and a variable definition created via `controller_vars()`.
 
 ```r
 data = list(
@@ -102,19 +103,31 @@ Each entry refers to a registered engine name. Components can be set to `NULL` i
 
 Each engine used in `engine_select` should have a corresponding parameter entry using a controller function. Each controller defines the structure for a specific engine type:
 
-- [`controller_split()`](reference/controller_split.html)
-- [`controller_execution()`](reference/controller_execution.html)
-- [`controller_training()`](reference/controller_training.html)
-- [`controller_preprocessing()`](reference/controller_preprocessing.html)
-- [`controller_inprocessing()`](reference/controller_inprocessing.html)
-- [`controller_postprocessing()`](reference/controller_postprocessing.html)
-- [`controller_evaluation()`](reference/controller_evaluation.html)
-- [`controller_reportelement()`](reference/controller_reportelement.html)
-- [`controller_report()`](reference/controller_report.html)
-- [`controller_publish()`](reference/controller_publish.html)
+- `controller_split()`
+- `controller_execution()`
+- `controller_training()`
+- `controller_preprocessing()`
+- `controller_inprocessing()`
+- `controller_postprocessing()`
+- `controller_evaluation()`
+- `controller_reportelement()`
+- `controller_report()`
+- `controller_publish()`
 
 Each controller accepts parameters specific to the engine being used.
 The controller has to be used to ensure the input-format is fitting for the following workflow.
+
+**Training formula:** `controller_training()` can be called without a `formula`.
+The workflow then uses `target ~ features + protected attributes`, built from
+`data$vars` when `run_workflow()` starts. The variables therefore only have to be
+defined once, in `data$vars`. Give a formula explicitly to use a different model,
+e.g. one without the protected attributes:
+
+```r
+params = list(
+  train = controller_training(norm_data = TRUE)   # formula from data$vars
+)
+```
 
 ---
 
@@ -176,7 +189,7 @@ control <- list(
 This control object can now be passed into the main workflow function:
 
 ```r
-results <- run_workflow_variants(control = control)
+results <- run_workflow(control = control)
 ```
 
 ---
@@ -187,7 +200,7 @@ If you define only parts of the `control` object, the helper function `complete_
 
 Here is a summary of default values that will be filled:
 
-- `settings$global_seed`: `1`
+- `settings$global_seed`: none (`NULL`), i.e. no seed is set
 - `data$full`: `flowengineR::test_data_2_base_credit_example` (unless you provide your own)
 - `data$vars`: a default `controller_vars()` call for the demo dataset
 - `engine_select$split`: `"split_random_stratified"`
@@ -195,7 +208,7 @@ Here is a summary of default values that will be filled:
 - `engine_select$execution`: `"execution_basic_sequential"`
 - `params$execution`: empty `controller_execution()`
 - `engine_select$train`: `"train_glm"`
-- `params$train`: default GLM formula using `vars`
+- `params$train`: `controller_training()`; without a formula, `target ~ features + protected attributes` is built from `data$vars`
 - `engine_select$evaluation`: list of `"eval_mse"`, `"eval_summarystats"`, `"eval_statisticalparity"`
 - `params$evaluation`: empty `controller_evaluation()`
 

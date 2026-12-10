@@ -17,7 +17,7 @@ It is intended for workflows where splitting happens outside the framework.
 \details{
 \strong{Purpose:}
 \itemize{
-\item Registers the engine in the global system.
+\item Makes the engine available in the package's engine registry.
 \item Ensures compatibility with engine registration and validation logic.
 \item Not used during execution.
 }

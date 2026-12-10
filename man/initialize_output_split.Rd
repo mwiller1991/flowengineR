@@ -17,7 +17,7 @@ initialize_output_split(
 
 \item{splits}{Named list. Split definitions (e.g., list of train/test indices).}
 
-\item{seed}{Integer. The random seed used for reproducibility.}
+\item{seed}{Integer or \code{NULL}. The random seed used for the split (\code{NULL} if no seed was set).}
 
 \item{params}{Optional. Named list of parameters used to configure the split.}
 
@@ -42,14 +42,15 @@ making them compatible with downstream execution engines.
 \itemize{
 \item \code{split_type}: Character string describing the split method (e.g., \code{"random"}, \code{"cv"}).
 \item \code{splits}: A named list of split definitions (e.g., data indices or data.frames).
-\item \code{seed}: The random seed used for reproducibility.
+\item \code{seed}: The random seed used for reproducibility (\code{NULL} if no seed was set).
 \item \code{params}: Optional named list of parameters used by the splitter engine.
 \item \code{specific_output}: Optional engine-specific metadata (e.g., fold summary, split ratios).
 }
 
 \strong{Usage Example (inside an engine):}
 
-\if{html}{\out{<div class="sourceCode r">}}\preformatted{set.seed(control$params$split$seed)
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{seed <- control$params$split$seed
+if (!is.null(seed)) withr::local_seed(seed)  # seed only inside the engine
 n <- nrow(control$data)
 idx <- sample(seq_len(n))
 splits <- list("1" = list(train = idx[1:70], test = idx[71:100]))
@@ -61,4 +62,14 @@ initialize_output_split(
   params = control$params$split
 )
 }\if{html}{\out{</div>}}
+}
+\examples{
+data <- create_dataset_bank(n = 200, seed = 1)
+train_rows <- seq_len(150)
+out <- initialize_output_split(
+  split_type = "custom_holdout",
+  splits = list(holdout = list(train = data[train_rows, ], test = data[-train_rows, ])),
+  seed = 1
+)
+names(out)
 }

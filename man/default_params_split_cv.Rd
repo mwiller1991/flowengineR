@@ -18,7 +18,7 @@ Provides default parameters for splitter engines. These parameters are specific 
 \item Defines engine-specific parameters that are optional but can be adjusted for specific use cases.
 \item These parameters are \strong{not covered by the base fields in the \code{controller_split} function}, which include:
 \itemize{
-\item \code{seed}: Random seed to ensure reproducibility (default: 123).
+\item \code{seed}: Random seed to ensure reproducibility (default: \code{NULL}, no seed).
 \item \code{target_var}: Target variable used for stratification.
 }
 \item \strong{Additional Parameters:}

@@ -29,7 +29,7 @@ Provides default parameters for the \code{execution_adaptive_output_sequential} 
 \item \code{min_splits}: Minimum number of iterations before checking for stability.
 \item \code{max_splits}: Maximum allowed iterations before forced stop.
 \item \code{custom_stability_function}: Optional user-defined function to override built-in criteria.
-\item \code{seed_base}: Base seed value. The actual seed in iteration i is \code{seed_base + i}.
+\item \code{seed_base}: Base seed value. The actual seed in iteration i is \code{seed_base + i} (default: \code{NULL}, no seed).
 }
 }
 \seealso{

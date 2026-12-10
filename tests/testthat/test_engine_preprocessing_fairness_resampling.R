@@ -1,6 +1,6 @@
 test_that("wrapper_preprocessing_fairness_resampling performs oversampling correctly", {
   # Create imbalanced dummy dataset
-  set.seed(123)
+  withr::local_seed(123)
   data <- data.frame(
     x1 = rnorm(100),
     x2 = rnorm(100),

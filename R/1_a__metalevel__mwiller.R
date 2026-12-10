@@ -12,7 +12,7 @@
 #' - `control`: A standardized control object. This must contain all relevant components for the workflow:
 #'   - `flowengineR_env$engines`: A list with the used engines.
 #'      - `split`: Name of a registered splitter engine (e.g. "split_random_stratified")
-#'      - `execution`: Name of a registered execution engine (optional; defaults to "execution_sequential")
+#'      - `execution`: Name of a registered execution engine (optional; defaults to "execution_basic_sequential")
 #'   - `params`: Parameter structure used by downstream engines (e.g., split ratio, seeds, evaluation metrics)
 #'
 #' **Output:**
@@ -28,13 +28,54 @@
 #' - This is the main entry point into the framework.
 #' - It is intended to be called by users who wish to run training, (optional) pre-/in-/post-processing, evaluation, reporting, and publishing in a single pipeline.
 #'
+#' **Random Numbers:**
+#' - By default no seed is set: the workflow uses the session's random numbers like other
+#'   R functions, so a seed set in the session before `run_workflow()` makes the result
+#'   reproducible.
+#' - If `control$settings$global_seed` is given, `run_workflow()` sets this seed at its start,
+#'   so that all random steps of the workflow are reproducible, and restores the random
+#'   number generator state of the R session when it returns.
+#' - Engines with a seed of their own, e.g. `controller_split(seed = ...)`, set it only for
+#'   their own step.
+#'
 #' @param control A standardized list structure containing all workflow instructions and parameters. Created manually or via controller functions.
 #'
 #' @return A structured list containing at least `split_output` and `execution_output`. Additional elements may be included depending on the workflow stage.
+#' @examples
+#' data <- create_dataset_bank(n = 500, seed = 1)
+#' vars <- controller_vars(
+#'   feature_vars = c("income", "loan_amount", "credit_score"),
+#'   protected_vars = "gender.Female",
+#'   target_var = "default",
+#'   protected_vars_binary = "gender.Female"
+#' )
+#' control <- list(
+#'   settings = list(log = list(log_show = FALSE)),
+#'   data = list(full = data, vars = vars)
+#' )
+#'
+#' # Three-fold cross-validation instead of the default single split
+#' control$engine_select <- list(split = "split_cv")
+#' control$params <- list(split = controller_split(seed = 1, params = list(cv_folds = 3)))
+#' result <- run_workflow(control)
+#' names(result)
+#'
+#' # MSE aggregated over the three folds
+#' result$aggregated_results$mse
 #' @export
 run_workflow <- function(control = list()) {
   log_msg("[MASTER] Initializing control object with defaults...", level = "info", control = control)
   control <- complete_control_with_defaults(control)
+  
+  # Random numbers: no seed is set by default, so the workflow uses the
+  # session's random numbers like other R functions. A given
+  # settings$global_seed makes all random steps of the workflow reproducible
+  # (e.g. train_gbm after the split); the caller's random number state is
+  # then restored when the workflow ends. The splitters use their own seed,
+  # if given, only for the split.
+  if (!is.null(control$settings$global_seed)) {
+    withr::local_seed(control$settings$global_seed)
+  }
   
   # 1. Call splitter engine
   log_msg(paste0("[MASTER] Using split engine: ", control$engine_select$split), level = "info", control = control)
@@ -106,6 +147,23 @@ run_workflow <- function(control = list()) {
 #' @param execution_output A valid result from an execution engine, including `workflow_results`.
 #'
 #' @return A named list containing the full workflow results, including aggregation, reports and published outputs.
+#' @examples
+#' data <- create_dataset_bank(n = 500, seed = 1)
+#' vars <- controller_vars(
+#'   feature_vars = c("income", "loan_amount", "credit_score"),
+#'   protected_vars = "gender.Female",
+#'   target_var = "default",
+#'   protected_vars_binary = "gender.Female"
+#' )
+#' control <- list(
+#'   settings = list(log = list(log_show = FALSE)),
+#'   data = list(full = data, vars = vars)
+#' )
+#' result <- run_workflow(control)
+#'
+#' # Repeat the steps after execution (aggregation, reporting, publishing)
+#' again <- continue_workflow(control, result$split_output, result$execution_output)
+#' names(again$aggregated_results)
 #' @export
 continue_workflow <- function(control, split_output, execution_output) {
   log_msg("[CONTINUE] Aggregating workflow results...", level = "info", control = control)
@@ -157,11 +215,15 @@ continue_workflow <- function(control, split_output, execution_output) {
   publishing_results <- list()
   if (!is.null(control$engine_select$publish)) {
     log_msg("[CONTINUE] Running publishing engines...", level = "info", control = control)
+    # Create the output folder if needed (e.g. a folder set with the option
+    # flowengineR.output_folder that does not exist yet)
+    output_folder <- control$params$publish$output_folder %||% default_output_folder()
+    dir.create(output_folder, recursive = TRUE, showWarnings = FALSE)
     for (alias_publish in names(control$engine_select$publish)) {
       publish_info <- control$params$publish$params[[alias_publish]]
       obj_type <- publish_info$obj_type
       obj_name <- publish_info$obj_name
-      file_path <- file.path(control$params$publish$output_folder, alias_publish)
+      file_path <- file.path(output_folder, alias_publish)
       
       if (obj_type == "report") {
         object <- reports_results[[obj_name]]
@@ -244,6 +306,26 @@ continue_workflow <- function(control, split_output, execution_output) {
 #' @param resume_object A structured list returned by `controller_resume_execution()`, containing all necessary components to resume the workflow.
 #'
 #' @return A named list as returned by `continue_workflow()`, including all optional post-processing results.
+#' @examples
+#' data <- create_dataset_bank(n = 500, seed = 1)
+#' vars <- controller_vars(
+#'   feature_vars = c("income", "loan_amount", "credit_score"),
+#'   protected_vars = "gender.Female",
+#'   target_var = "default",
+#'   protected_vars_binary = "gender.Female"
+#' )
+#' control <- list(
+#'   settings = list(log = list(log_show = FALSE)),
+#'   data = list(full = data, vars = vars)
+#' )
+#' result <- run_workflow(control)
+#' resume_object <- controller_resume_execution(
+#'   control = control,
+#'   split_output = result$split_output,
+#'   workflow_results = result$execution_output$workflow_results
+#' )
+#' final <- resume_workflow(resume_object)
+#' names(final$aggregated_results)
 #' @export
 resume_workflow <- function(resume_object) {
   validate_resume_object(resume_object)
@@ -304,6 +386,27 @@ resume_workflow <- function(resume_object) {
 #' @param control A fully specified control object for a single train/test split.
 #'
 #' @return A list with all outputs generated by the configured engines during this workflow iteration.
+#' @examples
+#' data <- create_dataset_bank(n = 400, seed = 1)
+#' vars <- controller_vars(
+#'   feature_vars = c("income", "loan_amount", "credit_score"),
+#'   protected_vars = "gender.Female",
+#'   target_var = "default",
+#'   protected_vars_binary = "gender.Female"
+#' )
+#' train_rows <- seq_len(300)
+#' control <- list(
+#'   settings = list(log = list(log_show = FALSE), output_type = "response"),
+#'   data = list(vars = vars, train = data[train_rows, ], test = data[-train_rows, ]),
+#'   engine_select = list(train = "train_glm", evaluation = list("eval_mse")),
+#'   params = list(
+#'     train = controller_training(
+#'       formula = default ~ income + loan_amount + credit_score + gender.Female
+#'     )
+#'   )
+#' )
+#' single <- run_workflow_singlesplitloop(control)
+#' single$output_eval$eval_mse$metrics
 #' @export
 run_workflow_singlesplitloop <- function(control) {
 
@@ -388,7 +491,7 @@ run_workflow_singlesplitloop <- function(control) {
     log_msg(paste0("[SINGLE] Running in-processing engine: ", control$engine_select$inprocessing), level = "info", control = control)
     control$params$inprocessing$protected_attributes <- control$data$vars$protected_vars
     control$params$inprocessing$target_var <- control$data$vars$target_var
-    driver_in <- flowengineR_env$engines[[control$engine_select$inprocessing]]
+    driver_in <- flowengineR_env$engines[[resolve_engine_name(control$engine_select$inprocessing)]]
     output_in <- driver_in(control, driver_train)
     
     if (control$settings$output_type == "prob") {

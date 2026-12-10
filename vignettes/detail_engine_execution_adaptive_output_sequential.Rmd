@@ -41,7 +41,7 @@ This engine repeatedly executes the workflow on a single-split basis and monitor
 | `window`                  | integer        | `3`            | Window of trailing metrics used for checking stability                  |
 | `min_splits`              | integer        | `5`            | Minimum number of iterations before stability is assessed               |
 | `max_splits`              | integer        | `50`           | Maximum number of iterations                                            |
-| `seed_base`               | integer        | `1000`         | Seed base (each iteration uses `seed_base + i`)                         |
+| `seed_base`               | integer        | `NULL`         | Seed base (each iteration uses `seed_base + i`; `NULL`: no seed)        |
 | `custom_stability_function` | function or NULL | `NULL`      | Optional user-defined function to assess stability                      |
 
 ### Output Structure

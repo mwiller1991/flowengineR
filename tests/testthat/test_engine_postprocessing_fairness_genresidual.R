@@ -1,6 +1,6 @@
 test_that("wrapper_postprocessing_fairness_genresidual returns correctly adjusted predictions", {
   # Dummy data
-  set.seed(1)
+  withr::local_seed(1)
   actuals <- rnorm(100, mean = 2, sd = 1)
   predictions <- actuals + rnorm(100, mean = 0.5, sd = 0.2)  # Systematic bias
   

@@ -29,7 +29,7 @@ Inputs are standardized and passed through the `wrapper_split_cv()` function, ty
 **Standardized Inputs:**
 - `data`: The full dataset to split (⚠️ provided directly by the workflow).
 - `target_var`: Character; the column used for stratified sampling (⚠️ provided directly by the workflow).
-- `seed`: Integer; ensures reproducibility.
+- `seed`: Integer; ensures reproducibility. `NULL` (default): no seed.
 - `params`: Engine-specific settings, passed from `control$params$split$params`.
 
 ### Engine-specific Parameters
@@ -43,7 +43,7 @@ Inputs are standardized and passed through the `wrapper_split_cv()` function, ty
 The wrapper returns a list via `initialize_output_split()` with the following components:
 - `split_type`: `"cv"`
 - `splits`: A named list of folds, each containing a `train` and `test` data frame.
-- `seed`: The seed value used for splitting.
+- `seed`: The seed value used for splitting (`NULL` if none was set).
 - `params`: Parameter list (merged default and user-defined).
 - `specific_output`: List including `folds` and `stratified_on`.
 
@@ -58,7 +58,7 @@ The wrapper returns a list via `initialize_output_split()` with the following co
 ### Template Reference
 
 This engine's control template is located at:
-`inst/templates_control/1_a_template_control_split_cv.R`
+`inst/templates_control/1_a_template_split_cv.R`
 
 ### Example Configuration
 ```r

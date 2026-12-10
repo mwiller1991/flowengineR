@@ -57,16 +57,16 @@ engine_execution_adaptive_output_batchtools_multicore <- function(control) {
 #'     `"cv_relative"`, `"cv_absolute"`,  
 #'     `"cohen_absolute"`
 #' - `threshold` *(numeric)*: Stability threshold.
-#' - `window` *(integer ≥ 2)*: Number of trailing values for comparison.
-#' - `min_splits` *(integer ≥ 1)*: Minimum iterations before checking for stability.
-#' - `max_splits` *(integer ≥ min_splits)*: Maximum iterations allowed.
+#' - `window` *(integer >= 2)*: Number of trailing values for comparison.
+#' - `min_splits` *(integer >= 1)*: Minimum iterations before checking for stability.
+#' - `max_splits` *(integer >= min_splits)*: Maximum iterations allowed.
 #' - `custom_stability_function` *(function or NULL)*: Optional custom convergence function.
-#' - `seed_base` *(integer)*: Base seed; seed for split `i` is `seed_base + i`.
-#' - `n_splits_per_iteration` *(integer ≥ 1)*: Number of splits executed per batch (parallel jobs).
-#' - `registry_folder` *(character)*: Path to writeable batchtools registry folder.
-#' - `seed` *(integer)*: Seed for initializing batchtools registry.
+#' - `seed_base` *(integer)*: Base seed; seed for split `i` is `seed_base + i`. Default `NULL`: no seed is set, and each split uses the session's random numbers.
+#' - `n_splits_per_iteration` *(integer >= 1)*: Number of splits executed per batch (parallel jobs).
+#' - `registry_folder` *(character)*: Path to writeable batchtools registry folder. Default: subfolder `bt_registry_adaptive_output_multicore` of the option `flowengineR.output_folder`, or of [tempdir()] if the option is not set.
+#' - `seed` *(integer)*: Seed for initializing batchtools registry. Default `NULL`: batchtools draws one from the session's random numbers.
 #' - `required_packages` *(character vector)*: Required packages on each job node.
-#' - `ncpus` *(integer ≥ 1)*: Number of CPUs used per job.
+#' - `ncpus` *(integer >= 1)*: Number of CPUs used per job.
 #'
 #' **Example Control Snippet:**
 #' ```
@@ -82,7 +82,7 @@ engine_execution_adaptive_output_batchtools_multicore <- function(control) {
 #'     max_splits = 50,
 #'     seed_base = 2000,
 #'     n_splits_per_iteration = 3,
-#'     registry_folder = "~/flowengineR/tests/BATCHTOOLS/bt_registry_adaptive_output_multicore",
+#'     registry_folder = file.path(tempdir(), "bt_registry_adaptive_output_multicore"),
 #'     seed = 123,
 #'     required_packages = c("caret", "dplyr"),
 #'     ncpus = 4
@@ -140,19 +140,22 @@ wrapper_execution_adaptive_output_batchtools_multicore <- function(control, spli
   registry_dirs <- c()
   
   repeat {
-    seeds <- params$seed_base + ((i - 1) * params$n_splits_per_iteration + 1):(i * params$n_splits_per_iteration)
+    # seeds of the splits of this iteration: seed_base + split number, or
+    # none if seed_base is NULL
+    split_numbers <- ((i - 1) * params$n_splits_per_iteration + 1):(i * params$n_splits_per_iteration)
+    seeds <- if (is.null(params$seed_base)) vector("list", length(split_numbers)) else as.list(params$seed_base + split_numbers)
     split_batch <- list()
     control_batch <- list()
     
     for (j in seq_along(seeds)) {
-      split_seed <- seeds[j]
-      control$params$split$seed <- split_seed
+      split_seed <- seeds[[j]]
+      control$params$split["seed"] <- list(split_seed)
       split_result <- flowengineR_env$engines[[control$engine_select$split]](control)
       split <- split_result$splits[[1]]
       
       split_id <- paste0("split", length(metric_values) + j)
       split_batch[[split_id]] <- split
-      used_seeds[[split_id]] <- split_seed
+      used_seeds[split_id] <- list(split_seed)
       
       tmp_control <- control
       tmp_control$data$train <- split$train
@@ -162,11 +165,11 @@ wrapper_execution_adaptive_output_batchtools_multicore <- function(control, spli
     
     # Create a new registry per iteration
     reg_dir <- file.path(params$registry_folder, paste0("iter_", i))
-    unlink(reg_dir, recursive = TRUE)
+    prepare_registry_folder(reg_dir)
     reg <- batchtools::makeRegistry(
       file.dir = reg_dir,
       make.default = FALSE,
-      seed = params$seed + i,
+      seed = if (is.null(params$seed)) NULL else params$seed + i,
       packages = params$required_packages
     )
     reg$cluster.functions <- batchtools::makeClusterFunctionsMulticore(ncpus = params$ncpus)
@@ -268,10 +271,10 @@ wrapper_execution_adaptive_output_batchtools_multicore <- function(control, spli
 #' - `min_splits`: Minimum number of iterations before checking for stability.
 #' - `max_splits`: Maximum allowed iterations before forced stop.
 #' - `custom_stability_function`: Optional user-defined function to override built-in criteria.
-#' - `seed_base`: Base seed value. Seeds are incremented per batch (e.g., `seed_base + i`).
+#' - `seed_base`: Base seed value. Seeds are incremented per batch (e.g., `seed_base + i`; default: `NULL`, no seed).
 #' - `n_splits_per_iteration`: Number of splits per iteration (parallelized).
 #' - `registry_folder`: Path to the batchtools registry.
-#' - `seed`: Seed used by batchtools registry.
+#' - `seed`: Seed used by batchtools registry (default: `NULL`).
 #' - `required_packages`: Character vector of packages needed on each worker.
 #' - `ncpus`: Number of local CPUs used per job (multicore backend).
 #'
@@ -289,12 +292,12 @@ default_params_execution_adaptive_output_batchtools_multicore <- function() {
     min_splits = 5,
     max_splits = 50,
     custom_stability_function = NULL,
-    seed_base = 2000,
+    seed_base = NULL,
     n_splits_per_iteration = 3,
-    registry_folder = "~/flowengineR/tests/BATCHTOOLS/bt_registry_adaptive_output_multicore",
-    seed = 123,
+    registry_folder = file.path(default_output_folder(), "bt_registry_adaptive_output_multicore"),
+    seed = NULL,
     required_packages = character(0),
-    ncpus = parallel::detectCores()
+    ncpus = getOption("mc.cores", 2L)
   )
 }
 #--------------------------------------------------------------------

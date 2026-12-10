@@ -29,7 +29,7 @@ Inputs are passed through the `wrapper_split_random_stratified()` function and o
 **Standardized Inputs:**
 - `data`: A data frame containing the full dataset (⚠️ provided directly by the workflow).
 - `target_var`: A character string indicating the stratification variable (⚠️ provided directly by the workflow).
-- `seed`: Integer for reproducibility.
+- `seed`: Integer for reproducibility, or `NULL` (default: no seed).
 - `params`: Additional engine-specific parameters.
 
 ### Engine-specific Parameters
@@ -46,7 +46,7 @@ The output is a standardized list created via `initialize_output_split()`:
 
 - `split_type`: `"random_stratified"`
 - `splits`: A list with one named element `random_stratified`, containing both `train` and `test` data frames.
-- `seed`: Random seed used in the split.
+- `seed`: Random seed used in the split (`NULL` if none was set).
 - `params`: Final list of used parameters.
 - `specific_output`: `NULL` (no additional metadata generated).
 
@@ -60,7 +60,7 @@ The output is a standardized list created via `initialize_output_split()`:
 ### Template Reference
 
 This engine's control template is located at:
-`inst/templates_control/1_b_template_control_split_random_stratified.R`
+`inst/templates_control/1_b_template_split_random_stratified.R`
 
 ### Example Configuration
 ```r
