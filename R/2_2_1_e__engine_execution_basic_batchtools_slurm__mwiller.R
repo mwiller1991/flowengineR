@@ -46,7 +46,7 @@ engine_execution_basic_batchtools_slurm <- function(control, split) {
 #' **Engine-Specific Parameters (`control$params$execution$params`):**
 #' - `registry_folder` *(character)*: Where to store the batchtools registry (required, no default; must be on a file system shared with the cluster nodes).
 #' - `slurm_template` *(character)*: Path to SLURM job template (required, no default).
-#' - `seed` *(integer)*: RNG seed (default: 123).
+#' - `seed` *(integer)*: Seed for the registry (default: `NULL`, batchtools draws one from the session's random numbers).
 #' - `required_packages` *(character vector)*: R packages to load in job.
 #' - `resources` *(list)*: Resource specs passed to `submitJobs()` (e.g., `ncpus`, `memory`, `walltime`).
 #'
@@ -156,7 +156,7 @@ wrapper_execution_basic_batchtools_slurm <- function(control, split_output) {
 #' **Default Parameters:**
 #' - `registry_folder`: Registry location (`NULL`; must be set by the user).
 #' - `slurm_template`: Path to SLURM job template (`NULL`; must be set by the user).
-#' - `seed`: Random seed for reproducibility.
+#' - `seed`: Seed for the registry (default: `NULL`).
 #' - `required_packages`: Packages to load in each job.
 #' - `resources`: SLURM resource specs (e.g., walltime, mem).
 #'
@@ -168,7 +168,7 @@ default_params_execution_basic_batchtools_slurm <- function() {
   list(
     registry_folder = NULL,  # required
     slurm_template = NULL,   # required
-    seed = 123,
+    seed = NULL,
     required_packages = character(0),
     resources = list(
       ncpus = 1,

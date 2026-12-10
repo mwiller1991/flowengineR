@@ -81,3 +81,13 @@ test_that("create_dataset_bank() sets a seed only if one is given", {
   expect_false(identical(withr::with_seed(3, create_dataset_bank(n = 50)),
                          withr::with_seed(4, create_dataset_bank(n = 50))))
 })
+
+test_that("the batchtools engines set no registry seed by default", {
+  for (f in c("default_params_execution_basic_batchtools_local",
+              "default_params_execution_basic_batchtools_multicore",
+              "default_params_execution_basic_batchtools_slurm")) {
+    p <- get(f)()
+    expect_true("seed" %in% names(p), info = f)
+    expect_null(p$seed, info = f)
+  }
+})

@@ -34,7 +34,7 @@ Not supported on Windows. Use \code{"execution_basic_batchtools_local"} instead.
 \itemize{
 \item \code{registry_folder} \emph{(character)}: Folder where the batchtools registry will be stored.
 \emph{Default:} subfolder \code{bt_registry_basic_multicore} of the option \code{flowengineR.output_folder}, or of \code{\link[=tempdir]{tempdir()}} if the option is not set.
-\item \code{seed} \emph{(integer)}: Seed for registry initialization. \emph{Default:} \code{123}
+\item \code{seed} \emph{(integer)}: Seed for registry initialization. \emph{Default:} \code{NULL} (batchtools draws one from the session's random numbers)
 \item \code{required_packages} \emph{(character vector)}: R packages to load within each batchtools job. \emph{Default:} \code{character(0)}
 \item \code{ncpus} \emph{(integer)}: Number of parallel cores to use. \emph{Default:} \code{getOption("mc.cores", 2L)}
 }

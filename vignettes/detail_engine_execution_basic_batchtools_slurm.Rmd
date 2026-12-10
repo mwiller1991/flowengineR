@@ -36,7 +36,7 @@ This engine executes workflow splits on an HPC cluster via SLURM using `batchtoo
 |------------------|------------------|-----------------------------------------------------------|----------------------------------------------|
 | `registry_folder`| character        | none (required) | Folder for batchtools registry        |
 | `slurm_template` | character        | none (required)     | Path to SLURM job template (required) |
-| `seed`           | integer          | `123`                                                     | Seed for reproducibility                     |
+| `seed`           | integer          | `NULL` (batchtools draws a seed)                          | Seed for reproducibility                     |
 | `required_packages` | character[]   | `character(0)`                                            | R packages to load in each job               |
 | `resources`      | list             | `{ncpus=1, memory=2048, walltime=3600}`                   | SLURM job resource specs                     |
 

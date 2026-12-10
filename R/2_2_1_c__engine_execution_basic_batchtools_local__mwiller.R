@@ -47,7 +47,7 @@ engine_execution_basic_batchtools_local <- function(control, split) {
 #'
 #' **Engine-Specific Parameters (`control$params$execution$params`):**
 #' - `registry_folder` *(character)*: Folder for the batchtools registry. Default: subfolder `bt_registry_basic` of the option `flowengineR.output_folder`, or of [tempdir()] if the option is not set.
-#' - `seed` *(integer, default = 123)*: Seed for the registry.
+#' - `seed` *(integer or `NULL`, default = `NULL`)*: Seed for the registry; with `NULL`, batchtools draws one from the session's random numbers.
 #' - `required_packages` *(character vector)*: Packages to be loaded inside each job.
 #' - `resources` *(list)*: Batchtools resource constraints per job:
 #'   - `ncpus`: CPUs per job (default: 1)
@@ -159,7 +159,7 @@ wrapper_execution_basic_batchtools_local <- function(control, split_output) {
 #'
 #' **Default Parameters:**
 #' - `registry_folder`: Folder where the batchtools registry will be stored (default: subfolder `bt_registry_basic` of the option `flowengineR.output_folder`, or of `tempdir()` if it is not set).
-#' - `seed`: Seed value used for the batchtools registry (default: `123`).
+#' - `seed`: Seed value used for the batchtools registry (default: `NULL`, batchtools draws one from the session's random numbers).
 #' - `required_packages`: Character vector of R package names to be loaded in each job (default: empty).
 #' - `resources`: Named list of resource constraints for each job, passed to `submitJobs()`:
 #'     - `ncpus`: Number of CPUs per job (default: `1`)
@@ -173,7 +173,7 @@ wrapper_execution_basic_batchtools_local <- function(control, split_output) {
 default_params_execution_basic_batchtools_local <- function() {
   list(
     registry_folder = file.path(default_output_folder(), "bt_registry_basic"),
-    seed = 123,
+    seed = NULL,
     required_packages = character(0),
     resources = list(ncpus = 1, memory = 2048, walltime = 3600)
   )

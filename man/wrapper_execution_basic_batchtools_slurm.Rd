@@ -32,7 +32,7 @@ Registers jobs and submits them to a SLURM cluster using a job template.
 \itemize{
 \item \code{registry_folder} \emph{(character)}: Where to store the batchtools registry (required, no default; must be on a file system shared with the cluster nodes).
 \item \code{slurm_template} \emph{(character)}: Path to SLURM job template (required, no default).
-\item \code{seed} \emph{(integer)}: RNG seed (default: 123).
+\item \code{seed} \emph{(integer)}: Seed for the registry (default: \code{NULL}, batchtools draws one from the session's random numbers).
 \item \code{required_packages} \emph{(character vector)}: R packages to load in job.
 \item \code{resources} \emph{(list)}: Resource specs passed to \code{submitJobs()} (e.g., \code{ncpus}, \code{memory}, \code{walltime}).
 }

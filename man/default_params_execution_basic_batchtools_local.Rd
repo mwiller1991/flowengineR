@@ -25,7 +25,7 @@ of the batchtools backend.
 \strong{Default Parameters:}
 \itemize{
 \item \code{registry_folder}: Folder where the batchtools registry will be stored (default: subfolder \code{bt_registry_basic} of the option \code{flowengineR.output_folder}, or of \code{tempdir()} if it is not set).
-\item \code{seed}: Seed value used for the batchtools registry (default: \code{123}).
+\item \code{seed}: Seed value used for the batchtools registry (default: \code{NULL}, batchtools draws one from the session's random numbers).
 \item \code{required_packages}: Character vector of R package names to be loaded in each job (default: empty).
 \item \code{resources}: Named list of resource constraints for each job, passed to \code{submitJobs()}:
 \itemize{
