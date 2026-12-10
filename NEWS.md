@@ -47,12 +47,19 @@ First release on CRAN.
   the built-in engines.
 - All exported functions now have runnable examples; the example of
   `show_template()` no longer uses `\dontrun{}`.
-- `create_dataset_bank()`, `run_workflow()` and the splitter engines
-  (`split_random`, `split_random_stratified`, `split_cv`) no longer
-  change the random number generator state of the R session, also when
-  an engine wrapper from `list_registered_engines()` is called directly
-  (`withr::local_seed()`); results stay reproducible through the `seed`
-  arguments. `withr` is now imported.
+- No function sets a seed unless the user gives one. The defaults of
+  `controller_split(seed)`, `create_dataset_bank(seed)`,
+  `settings$global_seed` and of the seeds of the batchtools and adaptive
+  execution engines (`seed`, `seed_base`) are now `NULL` (previously
+  fixed values such as `123`, `1`, `1000` or `2000`). Without a seed, the
+  functions use the session's random numbers like other R functions, so
+  a seed set in the session before the call makes the results
+  reproducible; results that relied on the old default seeds change. A
+  given seed is set only locally (`withr::local_seed()`):
+  `create_dataset_bank()`, `run_workflow()` and the splitter engines
+  restore the random number generator state of the session, also when
+  an engine wrapper from `list_registered_engines()` is called directly.
+  `withr` is now imported.
 - The default training formula no longer refers to the user's workspace:
   its environment is now the base environment.
 - `publish_excel_basis` leaves the random number state of the session
@@ -147,13 +154,12 @@ First release on CRAN.
   `formula` is given, `run_workflow()` builds `target ~ features +
   protected attributes` from `control$data$vars` when the workflow
   starts. An explicitly given formula is used unchanged.
-- `settings$global_seed` was documented but had no effect. `run_workflow()`
-  now uses this seed (default `1`) for all random steps of the workflow
-  (e.g. `train_gbm` or `preprocessing_fairness_resampling` after the
-  split); the splitters use their own `seed` only for the split itself.
-  Splits are unchanged, but results of workflows with random steps after
-  the split differ from earlier versions. The random number state of the
-  session is restored afterwards.
+- `settings$global_seed` was documented but had no effect. If it is set,
+  `run_workflow()` now uses this seed for all random steps of the
+  workflow (e.g. `train_gbm` or `preprocessing_fairness_resampling`
+  after the split) and restores the random number state of the session
+  afterwards; the splitters use their own `seed` only for the split
+  itself. By default no seed is set (see above).
 - `flowengineR_start()`: menu item 4 now lists the engines of each type
   (previously only the engine types).
 - Report texts are now in English: `reportelement_text_msesummary` writes
