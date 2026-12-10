@@ -28,7 +28,9 @@ response to it:
 
 ## Submission
 
-This is the first submission of flowengineR to CRAN.
+flowengineR is a new package that is not yet on CRAN. Version 1.1.0
+was submitted on 12 November 2026; this version addresses the review
+(see above).
 
 flowengineR accompanies a manuscript submitted to the Journal of
 Statistical Software, which requires the package to be available on
@@ -47,7 +49,8 @@ CRAN. A preprint is available at <doi:10.48550/arXiv.2511.00079>.
 
 * New submission.
 * Possibly misspelled words in DESCRIPTION: "Willer" and "Ruckdeschel"
-  are the authors' surnames in the reference to the accompanying paper.
+  are the authors' surnames in the reference to the accompanying paper;
+  "benchmarking" is an ordinary English word.
 
 ## Additional comments
 
