@@ -1,3 +1,31 @@
+## Resubmission
+
+This is a resubmission of a new package. Thank you for the review. In
+response to it:
+
+* Writing files: no function writes to the user's home filespace or the
+  working directory by default; the only default output location is
+  `tempdir()` (users can choose another folder for the session with the
+  option `flowengineR.output_folder`, which the package only reads).
+  `prepare_resume_from_slurm_array()` no longer has default paths, and
+  `build_engine_with_llm_zip()` no longer calls `setwd()`. The code
+  snippets in the documentation and vignettes and the control templates
+  in `inst/templates_control` now use `tempdir()` or placeholders such
+  as `/path/to/shared/` instead of `~/...` or paths relative to the
+  working directory. Examples, vignettes and tests write only to
+  `tempdir()` and remove these files again.
+* Global environment: the package does not use `<<-` or `assign()`. The
+  only reference to `globalenv()` was the environment of the default
+  model formula (nothing was assigned there); it now uses `baseenv()`.
+  No function sets a seed unless the user gives one: all `seed`
+  arguments and settings now default to `NULL`, and a given seed is set
+  with `withr::local_seed()`, so `.Random.seed` is restored on exit,
+  also when a splitter engine is called directly. Examples no longer
+  call `data()` (the data sets are lazy-loaded), and tests attach no
+  packages.
+* Version: increased from 1.1.0 to 1.1.1, as the policy prefers
+  for every submission.
+
 ## Submission
 
 This is the first submission of flowengineR to CRAN.
@@ -23,16 +51,18 @@ CRAN. A preprint is available at <doi:10.48550/arXiv.2511.00079>.
 
 ## Additional comments
 
-* Random numbers: for reproducible results by default,
-  `create_dataset_bank()` and the splitter engines take a user-facing
-  `seed` argument with a default value, and the control object has a
-  `global_seed` setting (default 1) that `run_workflow()` sets at its
-  start. The random number generator state of the user's session is
-  not changed by this: it is restored on exit
-  (`withr::local_seed()` in `create_dataset_bank()`,
-  `withr::local_preserve_seed()` in `run_workflow()` and
-  `register_engine()`).
+* Random numbers: no function sets a seed by default.
+  `create_dataset_bank()`, `controller_split()`, the control setting
+  `global_seed` and the execution engines take a seed with default
+  `NULL`, as recommended in the CRAN Cookbook; a seed given by the user
+  is set with `withr::local_seed()`, which restores the random number
+  generator state of the session on exit. `register_engine()` and
+  `publish_excel_basis` call code that draws random numbers or
+  initialises the generator, and restore the state with
+  `withr::local_preserve_seed()`.
 * By default, files are only written to `tempdir()`. Output folders for
-  publishing and batchtools registries can be set by the user; the SLURM
-  engines require the user to set them explicitly.
+  publishing and batchtools registries can be set by the user, per call
+  or for the session with the option `flowengineR.output_folder` (the
+  package only reads this option); the SLURM engines require the user to
+  set them explicitly.
 * Examples, tests and vignettes use at most two cores.
