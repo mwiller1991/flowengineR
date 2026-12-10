@@ -42,10 +42,10 @@ This engine performs adaptive stability analysis using batches of parallel execu
 | `min_splits`              | integer    | `5`                                                       | Minimum iterations before stability is evaluated             |
 | `max_splits`              | integer    | `50`                                                      | Maximum number of iterations allowed                         |
 | `custom_stability_function` | function | `NULL`                                                    | Optional custom function for stability checking              |
-| `seed_base`               | integer    | `2000`                                                    | Base seed; individual seeds increment from this value        |
+| `seed_base`               | integer    | `NULL` (no seed)                                          | Base seed; individual seeds increment from this value        |
 | `n_splits_per_iteration`  | integer    | `3`                                                       | Number of parallel jobs in each iteration                    |
 | `registry_folder`         | character  | subfolder `bt_registry_adaptive_output_multicore` of the output folder (option `flowengineR.output_folder`, default `tempdir()`) | Path to registry |
-| `seed`                    | integer    | `123`                                                     | Seed for batchtools registry                                 |
+| `seed`                    | integer    | `NULL` (batchtools draws a seed)                          | Seed for batchtools registry                                 |
 | `required_packages`       | character[]| `character(0)`                                            | Packages loaded inside jobs                                  |
 | `ncpus`                   | integer    | `getOption("mc.cores", 2L)`                                 | CPUs per job                                                 |
 

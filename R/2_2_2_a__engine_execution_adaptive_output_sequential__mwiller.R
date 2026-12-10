@@ -50,7 +50,7 @@ engine_execution_adaptive_output_sequential <- function(control) {
 #' - `window` *(integer)*: Number of trailing values used to assess stability.
 #' - `min_splits` *(integer)*: Minimum number of iterations before checking.
 #' - `max_splits` *(integer)*: Maximum iterations before stop.
-#' - `seed_base` *(integer)*: Seed base; seed used in iteration `i` is `seed_base + i`.
+#' - `seed_base` *(integer)*: Seed base; seed used in iteration `i` is `seed_base + i`. Default `NULL`: no seed is set, and each split uses the session's random numbers.
 #' - `custom_stability_function` *(function or NULL)*: Optional user-defined stability function.
 #'
 #' **Example Control Snippet:**
@@ -118,8 +118,9 @@ wrapper_execution_adaptive_output_sequential <- function(control, split_output) 
   i <- 1
   
   repeat {
-    repeat_seed <- params$seed_base + i
-    control$params$split$seed <- repeat_seed
+    # seed of this split: seed_base + i, or none if seed_base is NULL
+    repeat_seed <- if (is.null(params$seed_base)) NULL else params$seed_base + i
+    control$params$split["seed"] <- list(repeat_seed)
     
     split_result <- flowengineR_env$engines[[control$engine_select$split]](control)
     split <- split_result$splits[[1]]
@@ -135,7 +136,7 @@ wrapper_execution_adaptive_output_sequential <- function(control, split_output) 
     # Store results
     workflow_results[[split_id]] <- result
     used_splits[[split_id]] <- split
-    used_seeds[[split_id]] <- repeat_seed
+    used_seeds[split_id] <- list(repeat_seed)
     
     # Extract and log metric
     metric_value <- result$output_eval[[params$metric_source]]$metrics[[params$metric_name]]
@@ -223,7 +224,7 @@ wrapper_execution_adaptive_output_sequential <- function(control, split_output) 
 #' - `min_splits`: Minimum number of iterations before checking for stability.
 #' - `max_splits`: Maximum allowed iterations before forced stop.
 #' - `custom_stability_function`: Optional user-defined function to override built-in criteria.
-#' - `seed_base`: Base seed value. The actual seed in iteration i is `seed_base + i`.
+#' - `seed_base`: Base seed value. The actual seed in iteration i is `seed_base + i` (default: `NULL`, no seed).
 #'
 #' @seealso [wrapper_execution_adaptive_output_sequential()]
 #'
@@ -239,7 +240,7 @@ default_params_execution_adaptive_output_sequential <- function() {
     min_splits = 5,
     max_splits = 50,
     custom_stability_function = NULL,
-    seed_base = 1000
+    seed_base = NULL
   )
 }
 #--------------------------------------------------------------------

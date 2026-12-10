@@ -91,3 +91,27 @@ test_that("the batchtools engines set no registry seed by default", {
     expect_null(p$seed, info = f)
   }
 })
+
+test_that("the adaptive engines set split seeds only if seed_base is given", {
+  for (f in c("default_params_execution_adaptive_output_sequential",
+              "default_params_execution_adaptive_output_batchtools_multicore",
+              "default_params_execution_adaptive_output_batchtools_slurm")) {
+    p <- get(f)()
+    expect_true("seed_base" %in% names(p), info = f)
+    expect_null(p$seed_base, info = f)
+  }
+  used_seeds <- function(seed_base) {
+    control <- list(
+      settings = list(log = list(log_show = FALSE), global_seed = 1),
+      engine_select = list(execution = "execution_adaptive_output_sequential"),
+      params = list(execution = controller_execution(params = list(
+        seed_base = seed_base, min_splits = 3, max_splits = 3, window = 2)))
+    )
+    res <- suppressMessages(run_workflow(control))
+    res$execution_output$specific_output$used_seeds
+  }
+  expect_identical(unname(unlist(used_seeds(10))), c(11, 12, 13))
+  without <- used_seeds(NULL)
+  expect_identical(names(without), c("split1", "split2", "split3"))
+  expect_true(all(vapply(without, is.null, logical(1))))
+})

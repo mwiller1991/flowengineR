@@ -57,11 +57,11 @@ engine_execution_adaptive_output_batchtools_slurm <- function(control) {
 #' - `min_splits` *(integer >= 1)*: Minimum number of splits before stability can be evaluated.
 #' - `max_splits` *(integer >= min_splits)*: Maximum allowed number of splits.
 #' - `custom_stability_function` *(function or NULL)*: Optional custom stability checker.
-#' - `seed_base` *(integer)*: Base seed; actual seeds are `seed_base + i`.
+#' - `seed_base` *(integer)*: Base seed; actual seeds are `seed_base + i`. Default `NULL`: no seed is set, and each split uses the session's random numbers.
 #' - `n_splits_per_iteration` *(integer >= 1)*: Number of splits per iteration (= number of parallel jobs).
 #' - `registry_folder` *(character)*: Directory path to store batchtools registry (required, no default; must be writeable and on a file system shared with the cluster nodes).
 #' - `slurm_template` *(character)*: Path to the SLURM template file (required, no default).
-#' - `seed` *(integer)*: Seed for batchtools registry initialization.
+#' - `seed` *(integer)*: Seed for batchtools registry initialization. Default `NULL`: batchtools draws one from the session's random numbers.
 #' - `required_packages` *(character vector)*: R packages to be loaded in each job.
 #' - `resources` *(list)*: SLURM-specific job settings (e.g., `ncpus`, `memory`, `walltime`).
 #'
@@ -139,19 +139,22 @@ wrapper_execution_adaptive_output_batchtools_slurm <- function(control, split_ou
   registry_dirs <- c()
   
   repeat {
-    seeds <- params$seed_base + ((i - 1) * params$n_splits_per_iteration + 1):(i * params$n_splits_per_iteration)
+    # seeds of the splits of this iteration: seed_base + split number, or
+    # none if seed_base is NULL
+    split_numbers <- ((i - 1) * params$n_splits_per_iteration + 1):(i * params$n_splits_per_iteration)
+    seeds <- if (is.null(params$seed_base)) vector("list", length(split_numbers)) else as.list(params$seed_base + split_numbers)
     split_batch <- list()
     control_batch <- list()
     
     for (j in seq_along(seeds)) {
-      split_seed <- seeds[j]
-      control$params$split$seed <- split_seed
+      split_seed <- seeds[[j]]
+      control$params$split["seed"] <- list(split_seed)
       split_result <- flowengineR_env$engines[[control$engine_select$split]](control)
       split <- split_result$splits[[1]]
       
       split_id <- paste0("split", length(metric_values) + j)
       split_batch[[split_id]] <- split
-      used_seeds[[split_id]] <- split_seed
+      used_seeds[split_id] <- list(split_seed)
       
       tmp_control <- control
       tmp_control$data$train <- split$train
@@ -164,7 +167,7 @@ wrapper_execution_adaptive_output_batchtools_slurm <- function(control, split_ou
     reg <- batchtools::makeRegistry(
       file.dir = reg_dir,
       make.default = FALSE,
-      seed = params$seed + i,
+      seed = if (is.null(params$seed)) NULL else params$seed + i,
       packages = params$required_packages
     )
     reg$cluster.functions <- batchtools::makeClusterFunctionsSlurm(template = params$slurm_template)
@@ -264,11 +267,11 @@ wrapper_execution_adaptive_output_batchtools_slurm <- function(control, split_ou
 #' - `min_splits`: Minimum number of iterations before checking for stability.
 #' - `max_splits`: Maximum allowed iterations before forced stop.
 #' - `custom_stability_function`: Optional user-defined function to override built-in criteria.
-#' - `seed_base`: Base seed value. Seeds are incremented per batch (e.g., `seed_base + i`).
+#' - `seed_base`: Base seed value. Seeds are incremented per batch (e.g., `seed_base + i`; default: `NULL`, no seed).
 #' - `n_splits_per_iteration`: Number of splits per iteration (parallelized).
 #' - `registry_folder`: Path to the batchtools registry (`NULL`; must be set by the user).
 #' - `slurm_template`: Path to a valid SLURM job template (`NULL`; must be set by the user).
-#' - `seed`: Seed used by batchtools registry.
+#' - `seed`: Seed used by batchtools registry (default: `NULL`).
 #' - `required_packages`: Character vector of packages needed on each worker.
 #' - `resources`: List passed to `submitJobs()` (e.g. `ncpus`, `memory`, `walltime`).
 #'
@@ -286,11 +289,11 @@ default_params_execution_adaptive_output_batchtools_slurm <- function() {
     min_splits = 5,
     max_splits = 50,
     custom_stability_function = NULL,
-    seed_base = 2000,
+    seed_base = NULL,
     n_splits_per_iteration = 3,
     registry_folder = NULL,  # required
     slurm_template = NULL,   # required
-    seed = 123,
+    seed = NULL,
     required_packages = character(0),
     resources = list(ncpus = 1, memory = 2048, walltime = 3600)
   )

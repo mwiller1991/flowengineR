@@ -42,11 +42,11 @@ This engine conducts adaptive stability monitoring via SLURM-based batchtools ex
 | `min_splits`              | integer    | `5`                                                       | Minimum iterations before checking for convergence           |
 | `max_splits`              | integer    | `50`                                                      | Maximum iterations before stopping                           |
 | `custom_stability_function` | function | `NULL`                                                    | Optional custom function for stability                       |
-| `seed_base`               | integer    | `2000`                                                    | Base seed for split generation                               |
+| `seed_base`               | integer    | `NULL` (no seed)                                          | Base seed for split generation                               |
 | `n_splits_per_iteration`  | integer    | `3`                                                       | Number of splits per SLURM job batch                         |
 | `registry_folder`         | character  | none (required) | Registry path |
 | `slurm_template`          | character  | none (required) | Path to SLURM job template |
-| `seed`                    | integer    | `123`                                                     | Seed for registry creation                                   |
+| `seed`                    | integer    | `NULL` (batchtools draws a seed)                          | Seed for registry creation                                   |
 | `required_packages`       | character[]| `character(0)`                                            | Packages loaded in each SLURM job                            |
 | `resources`               | list       | `{ncpus=1, memory=2048, walltime=3600}`                   | SLURM job specifications                                     |
 

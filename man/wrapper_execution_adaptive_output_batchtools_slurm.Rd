@@ -46,11 +46,11 @@ Allowed values:
 \item \code{min_splits} \emph{(integer >= 1)}: Minimum number of splits before stability can be evaluated.
 \item \code{max_splits} \emph{(integer >= min_splits)}: Maximum allowed number of splits.
 \item \code{custom_stability_function} \emph{(function or NULL)}: Optional custom stability checker.
-\item \code{seed_base} \emph{(integer)}: Base seed; actual seeds are \code{seed_base + i}.
+\item \code{seed_base} \emph{(integer)}: Base seed; actual seeds are \code{seed_base + i}. Default \code{NULL}: no seed is set, and each split uses the session's random numbers.
 \item \code{n_splits_per_iteration} \emph{(integer >= 1)}: Number of splits per iteration (= number of parallel jobs).
 \item \code{registry_folder} \emph{(character)}: Directory path to store batchtools registry (required, no default; must be writeable and on a file system shared with the cluster nodes).
 \item \code{slurm_template} \emph{(character)}: Path to the SLURM template file (required, no default).
-\item \code{seed} \emph{(integer)}: Seed for batchtools registry initialization.
+\item \code{seed} \emph{(integer)}: Seed for batchtools registry initialization. Default \code{NULL}: batchtools draws one from the session's random numbers.
 \item \code{required_packages} \emph{(character vector)}: R packages to be loaded in each job.
 \item \code{resources} \emph{(list)}: SLURM-specific job settings (e.g., \code{ncpus}, \code{memory}, \code{walltime}).
 }

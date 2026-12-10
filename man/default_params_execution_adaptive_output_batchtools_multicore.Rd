@@ -30,10 +30,10 @@ Provides default parameters for the \code{execution_adaptive_output_batchtools_m
 \item \code{min_splits}: Minimum number of iterations before checking for stability.
 \item \code{max_splits}: Maximum allowed iterations before forced stop.
 \item \code{custom_stability_function}: Optional user-defined function to override built-in criteria.
-\item \code{seed_base}: Base seed value. Seeds are incremented per batch (e.g., \code{seed_base + i}).
+\item \code{seed_base}: Base seed value. Seeds are incremented per batch (e.g., \code{seed_base + i}; default: \code{NULL}, no seed).
 \item \code{n_splits_per_iteration}: Number of splits per iteration (parallelized).
 \item \code{registry_folder}: Path to the batchtools registry.
-\item \code{seed}: Seed used by batchtools registry.
+\item \code{seed}: Seed used by batchtools registry (default: \code{NULL}).
 \item \code{required_packages}: Character vector of packages needed on each worker.
 \item \code{ncpus}: Number of local CPUs used per job (multicore backend).
 }

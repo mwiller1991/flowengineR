@@ -40,7 +40,7 @@ Splitters such as cross-validation (\code{split_cv}) with \code{cv_folds > 1} ar
 \item \code{window} \emph{(integer)}: Number of trailing values used to assess stability.
 \item \code{min_splits} \emph{(integer)}: Minimum number of iterations before checking.
 \item \code{max_splits} \emph{(integer)}: Maximum iterations before stop.
-\item \code{seed_base} \emph{(integer)}: Seed base; seed used in iteration \code{i} is \code{seed_base + i}.
+\item \code{seed_base} \emph{(integer)}: Seed base; seed used in iteration \code{i} is \code{seed_base + i}. Default \code{NULL}: no seed is set, and each split uses the session's random numbers.
 \item \code{custom_stability_function} \emph{(function or NULL)}: Optional user-defined stability function.
 }
 
